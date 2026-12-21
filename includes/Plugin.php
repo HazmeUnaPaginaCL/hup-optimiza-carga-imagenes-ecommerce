@@ -17,11 +17,91 @@ final class Plugin {
 
 	private static ?Plugin $instance = null;
 
+	private Images $images;
+	private Catalog $catalog;
+	private Placeholders $placeholders;
+
 	public static function instance(): Plugin {
 		return self::$instance ??= new self();
 	}
 
 	private function __construct() {
+		$this->images       = new Images();
+		$this->placeholders = new Placeholders( $this->images );
+		$this->catalog      = new Catalog( $this->images, $this->placeholders );
+
+		new Rest\Assignments( $this, $this->catalog );
+		new Rest\Placeholders( $this->catalog, $this->placeholders, $this->images );
+		new Storefront( $this->placeholders );
+	}
+
+	/**
+	 * Asigna un adjunto de la biblioteca como imagen principal de un producto.
+	 *
+	 * Aplica los mismos permisos, validaciones y bloqueo que la cuadrícula: el
+	 * usuario necesita `manage_woocommerce`, poder editar el producto y leer el
+	 * adjunto, y el producto no puede tener ya una imagen utilizable.
+	 *
+	 * @return array{id:int,image_id:int,image_url:string,undo_token?:string}|\WP_Error
+	 *         `undo_token` es el comprobante para deshacer durante 30 minutos.
+	 */
+	public function asignar_imagen( int $product_id, int $attachment_id ): array|\WP_Error {
+		$post = $this->editable_post( $product_id );
+		if ( is_wp_error( $post ) ) {
+			return $post;
+		}
+
+		return $this->images->assign( $post, $attachment_id );
+	}
+
+	/**
+	 * Restaura la imagen anterior con el comprobante de una asignación.
+	 *
+	 * Solo funciona para el mismo usuario y si la asignación sigue vigente. El
+	 * adjunto queda en la biblioteca.
+	 *
+	 * @return array{id:int,title:string,sku:string}|\WP_Error Producto ya pendiente otra vez.
+	 */
+	public function deshacer( int $product_id, string $token ): array|\WP_Error {
+		$post = $this->editable_post( $product_id );
+		if ( is_wp_error( $post ) ) {
+			return $post;
+		}
+
+		if ( ! preg_match( '/^[a-f0-9]{32}$/', $token ) ) {
+			return new \WP_Error(
+				'hupci_undo_conflict',
+				__( 'Esta asignación ya no se puede deshacer.', 'hup-carga-imagenes-ecommerce' ),
+				array( 'status' => 409 )
+			);
+		}
+
+		$result = $this->images->undo( $post, $token );
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+
+		return $this->catalog->get_item( $post ) ?? $this->target_unavailable();
+	}
+
+	private function editable_post( int $product_id ): \WP_Post|\WP_Error {
+		if ( ! current_user_can( self::CAPABILITY ) ) {
+			return new \WP_Error(
+				'hupci_forbidden',
+				__( 'Tu cuenta no puede gestionar las imágenes de los productos.', 'hup-carga-imagenes-ecommerce' ),
+				array( 'status' => 403 )
+			);
+		}
+
+		return $this->catalog->get_editable_post( $product_id ) ?? $this->target_unavailable();
+	}
+
+	private function target_unavailable(): \WP_Error {
+		return new \WP_Error(
+			'hupci_target_unavailable',
+			__( 'Este producto ya no está disponible para editar.', 'hup-carga-imagenes-ecommerce' ),
+			array( 'status' => 404 )
+		);
 	}
 
 	public static function admin_url( string $tab = '' ): string {

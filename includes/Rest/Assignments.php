@@ -1,0 +1,182 @@
+<?php
+/**
+ * Rutas para consultar el catálogo y gestionar asignaciones de imágenes.
+ *
+ * @package HUP\CargaImagenes
+ */
+
+namespace HUP\CargaImagenes\Rest;
+
+use HUP\CargaImagenes\Catalog;
+use HUP\CargaImagenes\Plugin;
+
+defined( 'ABSPATH' ) || exit;
+
+final class Assignments {
+
+	private Plugin $plugin;
+	private Catalog $content;
+
+	public function __construct( Plugin $plugin, Catalog $content ) {
+		$this->plugin  = $plugin;
+		$this->content = $content;
+
+		add_action( 'rest_api_init', array( $this, 'register_routes' ) );
+	}
+
+	public function register_routes(): void {
+		$namespace = Plugin::REST_NAMESPACE;
+		$readable  = array(
+			'type'    => 'integer',
+			'minimum' => 0,
+			'default' => 0,
+		);
+		$id = array(
+			'required' => true,
+			'type'     => 'integer',
+			'minimum'  => 1,
+		);
+
+		$catalog_filters = array(
+			'after'    => $readable,
+			'category' => $readable,
+			'brand'    => $readable,
+			'search'   => array(
+				'type'              => 'string',
+				'maxLength'         => 160,
+				'default'           => '',
+				'validate_callback' => 'rest_validate_request_arg',
+				'sanitize_callback' => 'sanitize_text_field',
+			),
+			'status'   => array(
+				'type'              => 'string',
+				'maxLength'         => 20,
+				'default'           => '',
+				'validate_callback' => 'rest_validate_request_arg',
+				'sanitize_callback' => 'sanitize_key',
+			),
+		);
+
+		register_rest_route(
+			$namespace,
+			'/pending',
+			array(
+				'methods'             => \WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'get_pending' ),
+				'permission_callback' => array( $this, 'can_use_panel' ),
+				'args'                => $catalog_filters + array(
+					'coverage' => array(
+						'type'      => 'string',
+						'default'   => '',
+						'maxLength' => 64,
+						'pattern'   => '^(?:own|default|native|rule:(?:global|(?:product_cat|product_brand|product_tag):[1-9][0-9]*))?$',
+					),
+				),
+			)
+		);
+
+		register_rest_route(
+			$namespace,
+			'/coverage',
+			array(
+				'methods'             => \WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'get_coverage' ),
+				'permission_callback' => array( $this, 'can_use_panel' ),
+				'args'                => $catalog_filters,
+			)
+		);
+
+		register_rest_route(
+			$namespace,
+			'/assignments',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'assign_image' ),
+				'permission_callback' => array( $this, 'can_use_panel' ),
+				'args'                => array(
+					'id'       => $id,
+					'image_id' => $id,
+				),
+			)
+		);
+
+		register_rest_route(
+			$namespace,
+			'/assignments/undo',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'undo_assignment' ),
+				'permission_callback' => array( $this, 'can_use_panel' ),
+				'args'                => array(
+					'id'    => $id,
+					'token' => array(
+						'required' => true,
+						'type'     => 'string',
+						'pattern'  => '^[a-f0-9]{32}$',
+					),
+				),
+			)
+		);
+
+		register_rest_route(
+			$namespace,
+			'/sku-matches',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'get_sku_matches' ),
+				'permission_callback' => array( $this, 'can_use_panel' ),
+				'args'                => array(
+					'image_ids' => array(
+						'required' => true,
+						'type'     => 'array',
+						'minItems' => 1,
+						'maxItems' => 50,
+						'items'    => array(
+							'type'    => 'integer',
+							'minimum' => 1,
+						),
+					),
+				),
+			)
+		);
+	}
+
+	/**
+	 * WordPress valida el nonce de la sesión REST antes de comprobar permisos.
+	 */
+	public function can_use_panel(): bool {
+		return current_user_can( Plugin::CAPABILITY );
+	}
+
+	public function get_pending( \WP_REST_Request $request ): array {
+		return $this->content->get_pending( (int) $request['after'], $this->get_catalog_filters( $request ), (string) $request['coverage'] );
+	}
+
+	public function get_coverage( \WP_REST_Request $request ): array {
+		return $this->content->get_coverage( (int) $request['after'], $this->get_catalog_filters( $request ) );
+	}
+
+	private function get_catalog_filters( \WP_REST_Request $request ): array {
+		return array(
+			'search'   => (string) $request['search'],
+			'category' => (int) $request['category'],
+			'brand'    => (int) $request['brand'],
+			'status'   => (string) $request['status'],
+		);
+	}
+
+	public function get_sku_matches( \WP_REST_Request $request ): array {
+		return $this->content->get_sku_matches( $request['image_ids'] );
+	}
+
+	/**
+	 * La REST y los addons pasan por la misma API pública del plugin.
+	 */
+	public function assign_image( \WP_REST_Request $request ): array|\WP_Error {
+		return $this->plugin->asignar_imagen( (int) $request['id'], (int) $request['image_id'] );
+	}
+
+	public function undo_assignment( \WP_REST_Request $request ): array|\WP_Error {
+		return $this->plugin->deshacer( (int) $request['id'], (string) $request['token'] );
+	}
+}
