@@ -1,0 +1,49 @@
+<?php
+/**
+ * Limpieza al desinstalar: opciones y transients `hupci_`.
+ *
+ * No toca las imágenes asignadas: son de los productos y siguen en la
+ * biblioteca de medios.
+ *
+ * ⚠️ Todos los patrones LIKE pasan por $wpdb->esc_like(). En SQL el guion bajo
+ * es comodín de un carácter: sin escapar, 'hupci_%' también casa con
+ * 'hupcip_…', las opciones de otro plugin HUP, y desinstalar este se las borraría.
+ *
+ * @package HUP\CargaImagenes
+ */
+
+if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
+	exit;
+}
+
+/**
+ * Borra las opciones y transients del plugin en el sitio actual.
+ */
+function hupci_uninstall_site(): void {
+	global $wpdb;
+
+	$prefix   = $wpdb->esc_like( 'hupci_' ) . '%';
+	$patterns = array(
+		$prefix,
+		$wpdb->esc_like( '_transient_hupci_' ) . '%',
+		$wpdb->esc_like( '_transient_timeout_hupci_' ) . '%',
+	);
+
+	foreach ( $patterns as $pattern ) {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Desinstalación: no hay API para borrar por patrón.
+		$names = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s", $pattern ) );
+		foreach ( $names as $name ) {
+			delete_option( $name );
+		}
+	}
+}
+
+if ( is_multisite() ) {
+	foreach ( get_sites( array( 'fields' => 'ids', 'number' => 0 ) ) as $hupci_site_id ) {
+		switch_to_blog( (int) $hupci_site_id );
+		hupci_uninstall_site();
+		restore_current_blog();
+	}
+} else {
+	hupci_uninstall_site();
+}

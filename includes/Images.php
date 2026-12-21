@@ -105,6 +105,7 @@ final class Images {
 
 		// Un bloqueo por producto evita que dos asignaciones simultáneas se pisen.
 		$lock_name = hash( 'sha256', 'hupci:' . DB_NAME . ':' . $wpdb->postmeta . ':' . $product_id );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bloqueo de MySQL: no hay API de WordPress ni tiene sentido cachearlo.
 		$locked    = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK( %s, 0 )', $lock_name ) );
 		if ( null === $locked ) {
 			return $this->save_error();
@@ -121,6 +122,7 @@ final class Images {
 		try {
 			return $operation();
 		} finally {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Libera el bloqueo anterior.
 			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK( %s )', $lock_name ) );
 		}
 	}

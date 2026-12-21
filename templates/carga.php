@@ -29,8 +29,8 @@ defined( 'ABSPATH' ) || exit;
 					<span class="hup-label"><?php esc_html_e( 'Categoría', 'hup-carga-imagenes-ecommerce' ); ?></span>
 					<select class="hup-select" name="category">
 						<option value=""><?php esc_html_e( 'Todas', 'hup-carga-imagenes-ecommerce' ); ?></option>
-						<?php foreach ( $categories as $category ) : ?>
-							<option value="<?php echo esc_attr( (string) $category->term_id ); ?>"><?php echo esc_html( $category->name ); ?></option>
+						<?php foreach ( $categories as $hupci_category ) : ?>
+							<option value="<?php echo esc_attr( (string) $hupci_category->term_id ); ?>"><?php echo esc_html( $hupci_category->name ); ?></option>
 						<?php endforeach; ?>
 					</select>
 				</label>
@@ -40,8 +40,8 @@ defined( 'ABSPATH' ) || exit;
 					<span class="hup-label"><?php esc_html_e( 'Marca', 'hup-carga-imagenes-ecommerce' ); ?></span>
 					<select class="hup-select" name="brand">
 						<option value=""><?php esc_html_e( 'Todas', 'hup-carga-imagenes-ecommerce' ); ?></option>
-						<?php foreach ( $brands as $brand ) : ?>
-							<option value="<?php echo esc_attr( (string) $brand->term_id ); ?>"><?php echo esc_html( $brand->name ); ?></option>
+						<?php foreach ( $brands as $hupci_brand ) : ?>
+							<option value="<?php echo esc_attr( (string) $hupci_brand->term_id ); ?>"><?php echo esc_html( $hupci_brand->name ); ?></option>
 						<?php endforeach; ?>
 					</select>
 				</label>
@@ -50,8 +50,8 @@ defined( 'ABSPATH' ) || exit;
 				<span class="hup-label"><?php esc_html_e( 'Estado', 'hup-carga-imagenes-ecommerce' ); ?></span>
 				<select class="hup-select" name="status">
 					<option value=""><?php esc_html_e( 'Todos', 'hup-carga-imagenes-ecommerce' ); ?></option>
-					<?php foreach ( $statuses as $status ) : ?>
-						<option value="<?php echo esc_attr( $status->name ); ?>"><?php echo esc_html( $status->label ); ?></option>
+					<?php foreach ( $statuses as $hupci_status ) : ?>
+						<option value="<?php echo esc_attr( $hupci_status->name ); ?>"><?php echo esc_html( $hupci_status->label ); ?></option>
 					<?php endforeach; ?>
 				</select>
 			</label>

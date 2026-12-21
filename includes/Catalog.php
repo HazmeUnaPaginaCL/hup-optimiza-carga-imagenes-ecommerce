@@ -282,6 +282,7 @@ final class Catalog {
 				'posts_per_page' => self::SKU_SCAN_SIZE + 1,
 				'orderby'        => 'ID',
 				'order'          => 'ASC',
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Una consulta acotada por lote de fotos (máx. 50) en vez de una por SKU.
 				'meta_query'     => array(
 					array(
 						'key'     => '_sku',
@@ -388,6 +389,7 @@ final class Catalog {
 					'order'               => 'ASC',
 					'ignore_sticky_posts' => true,
 					'no_found_rows'       => true,
+					// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Filtros de categoría y marca de la cuadrícula, paginados por cursor.
 					'tax_query'           => $tax_query,
 				)
 			);
