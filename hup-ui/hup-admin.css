@@ -1,0 +1,417 @@
+/* HUP Admin UI 1.5.0 — componentes.
+   Requiere tokens.css (cárguelo antes, como dependencia).
+   Todo vive dentro de .hup-app; prefijo .hup- para no chocar con WP ni otros plugins.
+   NO editar por plugin: si falta algo, agréguelo aquí y suba la versión (ver CHANGELOG.md). */
+
+.hup-app {
+  margin: 20px 20px 20px 0;
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+  color: var(--hup-ink);
+  background: var(--hup-bg);
+  border: 1px solid var(--hup-border);
+  border-radius: var(--hup-radius-xl);
+  overflow: hidden;
+}
+.hup-app *, .hup-app *::before, .hup-app *::after { box-sizing: border-box; }
+.hup-app a { color: var(--hup-primary); text-decoration: none; }
+.hup-app a:hover { color: var(--hup-primary-hover); text-decoration: underline; }
+.hup-app h1, .hup-app h2, .hup-app h3, .hup-app h4 { color: var(--hup-ink); }
+.hup-app p { font-size: inherit; }
+/* El atributo hidden gana a los display de los componentes (.hup-field, .hup-notice, .hup-badge…). */
+.hup-app [hidden] { display: none !important; }
+
+/* Header */
+.hup-header { display: flex; align-items: center; gap: 14px; padding: 20px 28px; background: var(--hup-surface); border-bottom: 1px solid var(--hup-border); }
+.hup-header__icon { width: 42px; height: 42px; flex: none; border-radius: 14px; background: var(--hup-plugin); color: #fff; display: grid; place-items: center; }
+.hup-header__icon .dashicons { font-size: 22px; width: 22px; height: 22px; }
+.hup-header__text { flex: 1; min-width: 0; }
+.hup-header__title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; font-size: 18px; font-weight: 600; line-height: 1.3; color: var(--hup-ink); }
+.hup-header__desc { margin: 2px 0 0; font-size: 13px; color: var(--hup-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hup-header__support { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--hup-muted); white-space: nowrap; }
+.hup-header__support .dashicons { font-size: 16px; width: 16px; height: 16px; color: var(--hup-subtle); }
+
+/* Layout */
+.hup-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 640px; }
+.hup-nav { display: flex; flex-direction: column; background: var(--hup-nav-bg); border-right: 1px solid var(--hup-nav-border); padding: 14px 0; }
+.hup-nav__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.hup-nav__list li { margin: 0; }
+.hup-nav__item { display: flex; align-items: center; gap: 10px; margin: 0 10px; padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 500; color: var(--hup-nav-ink); }
+.hup-app .hup-nav__item:not(:hover) { color: var(--hup-nav-ink); } /* gana a .hup-app a */
+.hup-app .hup-nav__item.is-active { color: var(--hup-nav-active-ink); }
+.hup-app .hup-nav__item:hover { color: var(--hup-nav-active-ink); text-decoration: none; background: var(--hup-nav-active-bg); }
+.hup-nav__item .dashicons { font-size: 18px; width: 18px; height: 18px; color: var(--hup-nav-icon); }
+.hup-nav__item.is-active { background: var(--hup-nav-active-bg); color: var(--hup-nav-active-ink); font-weight: 600; }
+.hup-nav__item.is-active .dashicons { color: var(--hup-nav-active-icon); }
+.hup-nav__footer { margin-top: auto; padding: 16px 20px 4px; font-size: 12px; color: var(--hup-nav-icon); }
+.hup-app .hup-nav__footer a { color: inherit; }
+.hup-main { padding: 28px 32px 40px; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.hup-page-head h2 { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.3; }
+.hup-page-head p { margin: 4px 0 0; color: var(--hup-muted); font-size: 13px; }
+.hup-grid { display: grid; gap: 20px; align-items: start; }
+.hup-grid--aside { grid-template-columns: minmax(0, 1fr) 320px; }
+.hup-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hup-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hup-stack { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.hup-stack > * { min-width: 0; }
+@media (max-width: 1100px) { .hup-grid--aside, .hup-grid--2, .hup-grid--3 { grid-template-columns: minmax(0, 1fr); } }
+/* Separador del menú (antes de «Más de HUP»): <li class="hup-nav__sep" role="separator"></li> */
+.hup-nav__list .hup-nav__sep { height: 1px; margin: 8px 20px; background: var(--hup-border); }
+.hup-app--nav-dark .hup-nav__list .hup-nav__sep { background: rgba(255,255,255,.1); }
+@media (max-width: 782px) {
+  .hup-app { margin: 10px 10px 10px 0; }
+  .hup-header { align-items: flex-start; gap: 12px; padding: 16px; }
+  .hup-header__icon { width: 36px; height: 36px; border-radius: 12px; }
+  .hup-header__icon .dashicons { font-size: 20px; width: 20px; height: 20px; }
+  .hup-header__title { font-size: 16px; }
+  .hup-header__desc { white-space: normal; }
+  .hup-header__support { display: none; }
+  .hup-layout { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .hup-nav { padding: 8px 0; border-right: 0; border-bottom: 1px solid var(--hup-nav-border); }
+  /* La pestaña activa la centra hup-admin.js; scroll-padding deja ver que hay más a los lados. */
+  .hup-nav__list { flex-direction: row; overflow-x: auto; padding: 0 6px; scroll-padding: 0 40px; scrollbar-width: none; }
+  .hup-nav__list::-webkit-scrollbar { display: none; }
+  .hup-nav__item { margin: 0 2px; border-left: 0; border-bottom: 3px solid transparent; white-space: nowrap; }
+  .hup-nav__item.is-active { border-bottom-color: var(--hup-primary); }
+  .hup-nav__list .hup-nav__sep { flex: none; width: 1px; height: auto; margin: 8px 4px; }
+  .hup-nav__footer { display: none; }
+  .hup-main { padding: 20px 16px 28px; gap: 16px; }
+  /* Con .hup-app delante: las reglas base de la tarjeta van más abajo en este archivo. */
+  .hup-app .hup-card__head { padding: 16px 18px 4px; }
+  .hup-app .hup-card__body { padding: 16px 18px; gap: 16px; }
+  .hup-app .hup-card__foot { padding: 12px 18px; }
+}
+
+/* Card */
+.hup-card { background: var(--hup-surface); border: 1px solid var(--hup-border); border-radius: var(--hup-radius); box-shadow: var(--hup-shadow); }
+.hup-card__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px 24px 4px; }
+/* El título ocupa la fila; si a su lado no caben 200px, el botón o badge de la cabecera baja. */
+.hup-card__head > :first-child { flex: 1 1 200px; min-width: 0; }
+.hup-card__title { margin: 0; font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.hup-card__desc { margin: 2px 0 0; font-size: 13px; color: var(--hup-muted); }
+.hup-card__body { padding: 20px 24px; display: flex; flex-direction: column; gap: 20px; }
+.hup-card__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 24px; border-top: 1px solid #f0f1f5; }
+.hup-card--danger .hup-card__title { color: var(--hup-danger); }
+/* Tarjeta sin cuerpo (solo cabecera y botón): el texto no queda pegado a la línea del pie. */
+.hup-card__head + .hup-card__foot { margin-top: 16px; }
+
+/* Field rows */
+.hup-field { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 16px; align-items: start; min-width: 0; }
+.hup-field--stacked { grid-template-columns: 1fr; gap: 6px; }
+.hup-label { display: flex; align-items: center; gap: 6px; padding-top: 9px; font-size: 13px; font-weight: 600; }
+.hup-field--stacked .hup-label { padding-top: 0; }
+.hup-control { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.hup-hint { margin: 0; font-size: 12px; color: var(--hup-muted); }
+@media (max-width: 960px) { .hup-field { grid-template-columns: 1fr; gap: 6px; } .hup-label { padding-top: 0; } }
+
+/* Inputs (sobrescriben estilos de WP dentro de .hup-app) */
+.hup-app .hup-input, .hup-app .hup-select { height: 38px; width: 100%; max-width: 420px; padding: 0 12px; font: inherit; font-size: 14px; color: var(--hup-ink); background: #fff; border: 1px solid var(--hup-border-strong); border-radius: var(--hup-radius-sm); box-shadow: none; min-height: 38px; line-height: 36px; }
+.hup-app .hup-input:focus, .hup-app .hup-select:focus { border-color: var(--hup-primary); box-shadow: 0 0 0 3px var(--hup-primary-soft); outline: none; }
+/* Lista desplegable con su flecha: WordPress la dibuja como fondo y el `background: #fff` de arriba la borraba. */
+.hup-app .hup-select, .hup-app select.hup-input { appearance: none; -webkit-appearance: none; padding-right: 36px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='none' stroke='%235b6475' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M5 7.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center / 16px 16px; cursor: pointer; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+.hup-app .hup-select[multiple], .hup-app .hup-select[size] { height: auto; padding: 6px 12px; line-height: 1.5; background-image: none; white-space: normal; }
+.hup-app .hup-select:disabled, .hup-app .hup-input:disabled { background-color: var(--hup-surface-2); color: var(--hup-muted); cursor: not-allowed; }
+.hup-app .hup-input--sm { max-width: 96px; }
+.hup-app .hup-input--mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+.hup-app textarea.hup-input { height: auto; min-height: 96px; line-height: 1.5; padding: 10px 12px; }
+.hup-input-group { display: flex; align-items: stretch; max-width: 420px; width: 100%; }
+.hup-input-group__addon { display: grid; place-items: center; padding: 0 12px; background: var(--hup-surface-2); border: 1px solid var(--hup-border-strong); border-right: 0; border-radius: var(--hup-radius-sm) 0 0 var(--hup-radius-sm); color: var(--hup-muted); font-size: 13px; }
+.hup-app .hup-input-group .hup-input { border-radius: 0 var(--hup-radius-sm) var(--hup-radius-sm) 0; }
+.hup-inline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hup-unit { font-size: 13px; color: var(--hup-muted); }
+
+/* Toggle: <label class="hup-toggle"><input type="checkbox"><span class="hup-toggle__track"></span> Texto</label> */
+.hup-toggle { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-size: 13px; }
+.hup-toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.hup-toggle__track { position: relative; width: 38px; height: 22px; flex: none; border-radius: 11px; background: var(--hup-border-strong); transition: background .15s; }
+.hup-toggle__track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: left .15s; }
+.hup-toggle input:checked + .hup-toggle__track { background: var(--hup-primary); }
+.hup-toggle input:checked + .hup-toggle__track::after { left: 18px; }
+.hup-toggle input:focus-visible + .hup-toggle__track { box-shadow: 0 0 0 3px var(--hup-primary-soft); }
+
+/* Checkbox */
+.hup-app .hup-check { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+.hup-app .hup-check input[type=checkbox] { margin: 0; border-color: var(--hup-border-strong); border-radius: 4px; }
+.hup-app .hup-check input[type=checkbox]:checked { background: var(--hup-primary); border-color: var(--hup-primary); }
+.hup-app .hup-check input[type=checkbox]:checked::before { filter: brightness(0) invert(1); }
+
+/* Segmented: radios. <div class="hup-seg"><label><input type="radio" name="x"><span>Texto</span></label>…</div> */
+.hup-seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.hup-seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.hup-seg input + span { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 16px; border: 1px solid var(--hup-border-strong); border-radius: 18px; background: #fff; font-size: 13px; font-weight: 500; cursor: pointer; }
+.hup-seg span .dashicons { font-size: 16px; width: 16px; height: 16px; }
+.hup-seg input:checked + span { background: var(--hup-primary); border-color: var(--hup-primary); color: #fff; }
+.hup-seg input:focus-visible + span { box-shadow: 0 0 0 3px var(--hup-primary-soft); }
+
+/* Buttons */
+.hup-app .hup-btn { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 18px; border-radius: 19px; border: 1px solid var(--hup-primary); background: var(--hup-primary); color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.hup-app .hup-btn:hover { background: var(--hup-primary-hover); border-color: var(--hup-primary-hover); color: #fff; text-decoration: none; }
+.hup-app .hup-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--hup-primary-line); }
+.hup-app .hup-btn .dashicons { font-size: 16px; width: 16px; height: 16px; }
+.hup-app .hup-btn--secondary { background: #fff; color: var(--hup-primary); border-color: var(--hup-primary-line); }
+.hup-app .hup-btn--secondary:hover { background: var(--hup-primary-soft); color: var(--hup-primary-hover); border-color: var(--hup-primary-line); }
+.hup-app .hup-btn--ghost { background: transparent; color: var(--hup-muted); border-color: transparent; }
+.hup-app .hup-btn--ghost:hover { background: var(--hup-bg); color: var(--hup-ink); border-color: transparent; }
+.hup-app .hup-btn--danger { background: var(--hup-danger); border-color: var(--hup-danger); }
+.hup-app .hup-btn--danger:hover { background: var(--hup-danger-hover); border-color: var(--hup-danger-hover); }
+.hup-app .hup-btn--danger-outline { background: #fff; color: var(--hup-danger); border-color: #efc4c4; }
+.hup-app .hup-btn--danger-outline:hover { background: var(--hup-danger-soft); color: #ad2f2f; border-color: #efc4c4; }
+.hup-app .hup-btn--sm { height: 30px; padding: 0 14px; font-size: 12px; border-radius: 15px; }
+.hup-app .hup-btn--icon { width: 34px; height: 34px; padding: 0; justify-content: center; border-radius: 50%; background: #fff; color: var(--hup-muted); border-color: var(--hup-border-strong); }
+.hup-app .hup-btn--icon:hover { background: var(--hup-bg); color: var(--hup-ink); border-color: var(--hup-border-strong); }
+.hup-app .hup-btn--icon.hup-btn--danger-outline { color: var(--hup-danger); border-color: #efc4c4; }
+.hup-app .hup-btn[disabled] { opacity: .5; pointer-events: none; }
+.hup-save-status { font-size: 13px; color: var(--hup-success); display: inline-flex; align-items: center; gap: 4px; }
+
+/* Badges */
+.hup-badge { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 9px; border-radius: 11px; font-size: 12px; font-weight: 600; background: var(--hup-bg); color: var(--hup-muted); }
+.hup-badge--version { height: 20px; padding: 0 8px; font-size: 11px; background: var(--hup-primary-soft); color: var(--hup-primary); }
+.hup-badge--success { background: var(--hup-success-soft); color: var(--hup-success); }
+.hup-badge--warning { background: var(--hup-warning-soft); color: var(--hup-warning); }
+.hup-badge--danger { background: var(--hup-danger-soft); color: var(--hup-danger); }
+.hup-badge--dot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+/* Notices */
+.hup-notice { display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; border-radius: var(--hup-radius-md); background: #f0f4fe; font-size: 13px; }
+.hup-notice .dashicons { font-size: 18px; width: 18px; height: 18px; color: var(--hup-primary); flex: none; margin-top: 1px; }
+.hup-notice p { margin: 0; }
+.hup-notice--success { background: #ecf7f0; } .hup-notice--success .dashicons { color: var(--hup-success); }
+.hup-notice--warning { background: #fdf5e6; } .hup-notice--warning .dashicons { color: var(--hup-warning); }
+.hup-notice--error { background: #fdf0f0; } .hup-notice--error .dashicons { color: var(--hup-danger); }
+
+/* Tooltip (CSS puro): <span class="hup-tip" tabindex="0" data-tip="Texto"><span class="dashicons dashicons-info-outline"></span></span> */
+.hup-tip { position: relative; display: inline-flex; color: var(--hup-subtle); cursor: help; }
+.hup-tip .dashicons { font-size: 16px; width: 16px; height: 16px; }
+.hup-tip:hover, .hup-tip:focus { color: var(--hup-primary); outline: none; }
+/* --hup-tip-shift lo calcula hup-admin.js para que el globo no se salga de la pantalla; Escape lo oculta (.is-dismissed). */
+.hup-tip::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(calc(-50% + var(--hup-tip-shift, 0px))); width: max-content; max-width: min(260px, calc(100vw - 32px)); padding: 8px 12px; border-radius: 10px; background: var(--hup-ink); color: #fff; font-size: 12px; font-weight: 400; line-height: 1.45; white-space: normal; opacity: 0; visibility: hidden; transition: opacity .12s; z-index: 20; pointer-events: none; }
+.hup-tip:hover::after, .hup-tip:focus::after { opacity: 1; visibility: visible; }
+.hup-tip.is-dismissed::after { opacity: 0; visibility: hidden; }
+
+/* Key/value list */
+.hup-kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 16px; margin: 0; font-size: 13px; }
+.hup-kv dt { color: var(--hup-muted); }
+.hup-kv dd { margin: 0; font-weight: 500; }
+
+/* Stat */
+.hup-stat { background: var(--hup-surface); border: 1px solid var(--hup-border); border-radius: var(--hup-radius); box-shadow: var(--hup-shadow); padding: 18px 20px; }
+.hup-stat__label { font-size: 12px; color: var(--hup-muted); }
+.hup-stat__sub { font-size: 12px; color: var(--hup-subtle); margin-top: 2px; }
+.hup-stat__value { font-size: 24px; font-variant-numeric: tabular-nums; font-weight: 600; line-height: 1.3; margin-top: 2px; }
+
+/* Code / shortcode */
+.hup-code { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 12px 12px 18px; border-radius: 14px; background: var(--hup-code-bg); color: #9fc0ff; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.hup-code code { background: none; color: inherit; padding: 0; font: inherit; word-break: break-all; }
+.hup-app .hup-code .hup-btn { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.14); color: #fff; }
+.hup-tag { display: inline-block; padding: 1px 6px; border-radius: 4px; background: var(--hup-bg); border: 1px solid var(--hup-border); font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--hup-muted); }
+
+/* List rows (módulos, opciones con toggle) */
+.hup-rows { border: 1px solid var(--hup-border); border-radius: var(--hup-radius-md); overflow: hidden; }
+.hup-row { display: flex; align-items: center; gap: 16px; padding: 14px 16px; border-top: 1px solid #f0f1f5; }
+.hup-row:first-child { border-top: 0; }
+.hup-row__text { flex: 1; min-width: 0; }
+.hup-row__title { font-weight: 600; font-size: 13px; }
+.hup-row__desc { font-size: 12px; color: var(--hup-muted); margin-top: 2px; }
+
+/* Table */
+.hup-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.hup-table th { text-align: left; font-size: 12px; font-weight: 600; color: var(--hup-muted); padding: 10px 16px; background: var(--hup-surface-2); border-bottom: 1px solid var(--hup-border); }
+.hup-table td { padding: 12px 16px; border-bottom: 1px solid #eceef2; vertical-align: middle; }
+.hup-table tr:last-child td { border-bottom: 0; }
+.hup-table .is-num { text-align: right; font-variant-numeric: tabular-nums; }
+/* Desplazamiento propio: <div class="hup-table-wrap" tabindex="0" role="region" aria-label="…"><table class="hup-table">…</table></div>.
+   hup-admin.js envuelve al cargar las tablas que no lo traen. */
+.hup-table-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.hup-table-wrap:focus-visible { outline: 2px solid var(--hup-primary); outline-offset: -2px; }
+@media (max-width: 782px) { .hup-table th { white-space: nowrap; } .hup-table th, .hup-table td { padding-left: 12px; padding-right: 12px; } }
+
+/* Tabs internas (dentro de una página) */
+.hup-tabs { display: inline-flex; gap: 4px; padding: 4px; background: var(--hup-bg); border-radius: var(--hup-radius-md); }
+.hup-tabs a { padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 500; color: var(--hup-muted); }
+.hup-app .hup-tabs a:hover { color: var(--hup-ink); text-decoration: none; }
+.hup-tabs a.is-active { color: var(--hup-ink); background: #fff; box-shadow: 0 1px 3px rgba(20,24,40,.12); font-weight: 600; }
+
+/* Placeholder de vista previa */
+.hup-preview { min-height: 160px; border-radius: var(--hup-radius-md); border: 1px dashed var(--hup-border-strong); background: repeating-linear-gradient(135deg, #f6f7f9 0 10px, #fff 10px 20px); display: grid; place-items: center; color: var(--hup-subtle); font: 12px ui-monospace, monospace; }
+
+/* ===== Componentes adicionales ===== */
+.hup-input--error { border-color: var(--hup-danger) !important; box-shadow: 0 0 0 3px var(--hup-danger-soft) !important; }
+.hup-error { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--hup-danger); }
+.hup-search { position: relative; max-width: 420px; }
+.hup-search .dashicons { position: absolute; left: 12px; top: 11px; font-size: 16px; width: 16px; height: 16px; color: var(--hup-subtle); }
+.hup-app .hup-search .hup-input { padding-left: 36px; border-radius: 19px; }
+.hup-app .hup-btn--add { background: #f7f9fe; color: var(--hup-primary); border: 1px dashed #9fb3ea; }
+.hup-app .hup-btn--add:hover { background: var(--hup-primary-soft); color: var(--hup-primary); border-color: #9fb3ea; }
+.hup-btn-group { display: inline-flex; max-width: 100%; border: 1px solid var(--hup-border-strong); border-radius: 19px; overflow: hidden; background: #fff; }
+.hup-btn-group button { min-width: 0; height: 36px; padding: 0 14px; border: 0; border-right: 1px solid #e6e8ee; background: transparent; font: inherit; font-size: 13px; font-weight: 500; line-height: 1.2; color: var(--hup-ink); cursor: pointer; }
+.hup-btn-group button:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--hup-primary); }
+/* En móvil el grupo ocupa el ancho y reparte los botones: ninguno queda cortado. */
+@media (max-width: 600px) { .hup-btn-group { display: flex; width: 100%; } .hup-btn-group button { flex: 1 1 0; height: auto; min-height: 36px; padding: 6px 8px; } }
+.hup-btn-group button:last-child { border-right: 0; }
+.hup-btn-group button:hover { background: var(--hup-bg); }
+.hup-spinner { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--hup-primary-line); border-top-color: var(--hup-primary); animation: hup-spin .8s linear infinite; }
+.hup-btn .hup-spinner { border-color: rgba(255,255,255,.35); border-top-color: #fff; width: 14px; height: 14px; }
+@keyframes hup-spin { to { transform: rotate(360deg); } }
+.hup-progress { height: 8px; border-radius: 4px; background: #eef0f4; overflow: hidden; }
+.hup-progress > span { display: block; height: 100%; border-radius: 4px; background: var(--hup-primary); transition: width .3s; }
+/* Registro de procesos: <div class="hup-log" role="log"><div class="hup-log__item hup-log__item--success">…</div></div> */
+.hup-log { max-height: 260px; overflow: auto; padding: 8px 14px; border: 1px solid var(--hup-border); border-radius: var(--hup-radius-md); background: var(--hup-surface-2); font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.hup-log__item { padding: 6px 0; border-bottom: 1px solid var(--hup-border); overflow-wrap: anywhere; }
+.hup-log__item:last-child { border-bottom: 0; }
+.hup-log__item--success { color: var(--hup-success); }
+.hup-log__item--error { color: var(--hup-danger); }
+.hup-log__item--info { color: var(--hup-muted); }
+.hup-skeleton { display: block; height: 12px; border-radius: 6px; background: var(--hup-border); animation: hup-pulse 1.4s ease-in-out infinite; }
+@keyframes hup-pulse { 50% { opacity: .45; } }
+.hup-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 32px 24px 36px; }
+.hup-empty__icon { width: 52px; height: 52px; border-radius: 50%; background: var(--hup-primary-soft); color: var(--hup-primary); display: grid; place-items: center; }
+.hup-empty__title { font-size: 15px; font-weight: 600; }
+.hup-empty p { margin: 0; font-size: 13px; color: var(--hup-muted); max-width: 380px; }
+.hup-pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.hup-pager__links { display: flex; gap: 4px; }
+.hup-pager__links a, .hup-pager__links span { display: grid; place-items: center; min-width: 32px; height: 32px; padding: 0 6px; border-radius: 16px; border: 1px solid var(--hup-border-strong); font-size: 13px; font-weight: 600; color: var(--hup-ink); background: #fff; }
+.hup-pager__links .is-current { background: var(--hup-primary); border-color: var(--hup-primary); color: #fff; }
+/* Tarjetas de opción (radio) */
+.hup-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+@media (max-width: 600px) { .hup-choices { grid-template-columns: minmax(0, 1fr); } }
+.hup-choice { position: relative; display: flex; gap: 12px; align-items: flex-start; padding: 16px; border-radius: 14px; border: 1.5px solid #e6e8ee; background: #fff; cursor: pointer; }
+.hup-choice input { position: absolute; opacity: 0; }
+.hup-choice__dot { width: 18px; height: 18px; flex: none; border-radius: 50%; border: 1.5px solid #c3c9d4; background: #fff; margin-top: 1px; }
+.hup-choice:has(input:checked) { border-color: var(--hup-primary); background: #f5f8fe; }
+.hup-choice input:checked ~ .hup-choice__dot { border: 5px solid var(--hup-primary); }
+.hup-choice__title { display: block; font-size: 13px; font-weight: 600; }
+.hup-choice__desc { display: block; font-size: 12px; color: var(--hup-muted); margin-top: 2px; }
+/* Chips seleccionables (checkbox) */
+.hup-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.hup-chip input { position: absolute; opacity: 0; }
+.hup-chip span { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 12px; border-radius: 16px; border: 1px solid var(--hup-border-strong); background: #fff; color: #4a5263; font-size: 13px; font-weight: 500; cursor: pointer; }
+.hup-chip input:checked + span { background: var(--hup-primary-soft); border-color: var(--hup-primary-line); color: var(--hup-primary); }
+.hup-group-label { font-size: 11px; font-weight: 700; letter-spacing: .06em; color: var(--hup-subtle); text-transform: uppercase; }
+/* Grupo de checkboxes con encabezado */
+.hup-checkgroup { border: 1px solid var(--hup-border); border-radius: var(--hup-radius-md); }
+.hup-checkgroup__head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid #f0f1f5; font-size: 13px; font-weight: 600; }
+.hup-checkgroup__head .hup-count { margin-left: auto; font-size: 12px; font-weight: 400; color: var(--hup-muted); }
+.hup-checkgroup__body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; padding: 14px; }
+@media (max-width: 600px) { .hup-checkgroup__body { grid-template-columns: minmax(0, 1fr); } }
+/* Estado del sistema */
+.hup-status-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.hup-status-row > div { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: var(--hup-radius-md); background: var(--hup-surface-2); }
+.hup-status-row span { font-size: 12px; color: var(--hup-muted); }
+.hup-status-row strong { font-size: 13px; }
+/* Lista ordenable */
+.hup-sortable { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.hup-sortable li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin: 0; border: 1px solid var(--hup-border); border-radius: var(--hup-radius-md); background: #fff; }
+.hup-sortable .hup-handle { color: #b4bac6; cursor: grab; }
+.hup-sortable .ui-sortable-placeholder { visibility: visible !important; border: 1px dashed var(--hup-primary-line); background: #f7f9fe; }
+/* Filas repetibles */
+.hup-repeater { display: flex; flex-direction: column; gap: 8px; }
+.hup-repeater__row { display: grid; grid-template-columns: var(--hup-cols, 160px 220px minmax(0,1fr) 34px); gap: 8px; align-items: center; }
+.hup-app .hup-repeater .hup-input { max-width: none; }
+/* Copiar URL */
+.hup-copyfield { display: flex; align-items: center; gap: 8px; }
+.hup-copyfield code { flex: 1; min-width: 0; height: 38px; line-height: 38px; padding: 0 12px; border-radius: var(--hup-radius-sm); background: var(--hup-surface-2); border: 1px solid var(--hup-border); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Pasos */
+.hup-steps { list-style: none; margin: 0; padding: 0; counter-reset: hup-step; }
+.hup-steps > li { position: relative; padding: 4px 0 20px 42px; margin: 0; counter-increment: hup-step; }
+.hup-steps > li::before { content: counter(hup-step); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--hup-primary); color: #fff; font-size: 13px; font-weight: 600; }
+.hup-steps > li::after { content: ""; position: absolute; left: 13px; top: 32px; bottom: 4px; width: 2px; background: #e6e8ee; }
+.hup-steps > li:last-child::after { display: none; }
+.hup-steps > li.is-done::before { content: "\2713"; background: var(--hup-success); }
+.hup-steps > li.is-pending::before { background: #fff; color: var(--hup-subtle); border: 1.5px solid var(--hup-border-strong); }
+.hup-steps__title { font-size: 13px; font-weight: 600; }
+/* Desplegable: <details class="hup-accordion"><summary>…</summary><div>…</div></details> */
+.hup-accordion { border: 1px solid var(--hup-border); border-radius: var(--hup-radius-md); background: var(--hup-surface-2); }
+.hup-accordion summary { display: flex; align-items: center; gap: 8px; padding: 12px 14px; font-size: 13px; font-weight: 600; color: var(--hup-primary); cursor: pointer; list-style: none; }
+.hup-accordion summary::-webkit-details-marker { display: none; }
+.hup-accordion summary::before { content: "\f345"; font-family: dashicons; font-size: 16px; transition: transform .15s; }
+.hup-accordion[open] summary::before { transform: rotate(90deg); }
+.hup-accordion > div { padding: 0 14px 14px 38px; font-size: 13px; color: var(--hup-muted); }
+.hup-accordion > p, .hup-accordion > ol, .hup-accordion > ul { margin: 0; padding: 0 14px 14px 38px; font-size: 13px; color: var(--hup-muted); }
+/* Cuenta conectada */
+.hup-account { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 14px; border: 1px solid var(--hup-border); border-radius: var(--hup-radius-md); }
+/* El texto de la cuenta toma el espacio; si el botón no cabe a su lado, baja (antes se montaba sobre el correo). */
+.hup-account > .hup-avatar + * { flex: 1 1 160px; min-width: 0; overflow-wrap: anywhere; }
+.hup-avatar { width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--hup-primary-soft); color: var(--hup-primary); display: grid; place-items: center; font-weight: 600; }
+/* Medios y color */
+.hup-media { display: flex; align-items: center; gap: 14px; }
+.hup-media__preview { width: 88px; height: 64px; border-radius: var(--hup-radius-md); border: 1px dashed #c3c9d4; background: #f6f7f9 center/contain no-repeat; }
+.hup-app .hup-range { width: 100%; max-width: 420px; accent-color: var(--hup-primary); }
+/* Deslizador + número: <div class="hup-slider"><input class="hup-range" type="range" tabindex="-1" aria-hidden="true"><input class="hup-input hup-input--sm" type="number"><span class="hup-unit">px</span></div> */
+.hup-slider { display: flex; align-items: center; gap: 10px; max-width: 420px; }
+.hup-app .hup-slider .hup-range { flex: 1; min-width: 0; width: auto; }
+.hup-app .hup-slider .hup-input { flex: none; width: 84px; }
+/* Toast y modal */
+/* Los toasts se apilan en .hup-toasts (lo crea HUP.toast). Llevan botón de cerrar y se pausan con el puntero o el foco encima. */
+.hup-toasts { position: fixed; right: 24px; bottom: 24px; z-index: 100000; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; max-width: min(420px, calc(100vw - 24px)); pointer-events: none; }
+.hup-toast { position: fixed; right: 24px; bottom: 24px; z-index: 100000; display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 14px; background: var(--hup-ink); color: #fff; font-size: 13px; line-height: 1.45; box-shadow: 0 10px 30px rgba(20,24,40,.25); }
+.hup-toasts .hup-toast { position: static; pointer-events: auto; padding-right: 8px; animation: hup-toast-in .18s ease-out; }
+.hup-toast > .dashicons { flex: none; }
+.hup-toast__text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.hup-toast__close { flex: none; display: grid; place-items: center; width: 28px; height: 28px; margin: -4px 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; opacity: .75; cursor: pointer; }
+.hup-toast__close:hover, .hup-toast__close:focus-visible { opacity: 1; background: rgba(255,255,255,.14); outline: none; }
+.hup-toast__close .dashicons { font-size: 18px; width: 18px; height: 18px; }
+@keyframes hup-toast-in { from { opacity: 0; transform: translateY(8px); } }
+@media (max-width: 600px) { .hup-toasts { right: 12px; left: 12px; bottom: 12px; max-width: none; align-items: stretch; } }
+@media (prefers-reduced-motion: reduce) { .hup-toasts .hup-toast { animation: none; } }
+.hup-modal { position: fixed; inset: 0; z-index: 100001; display: grid; place-items: center; background: rgba(22,27,38,.45); }
+.hup-modal[hidden] { display: none; }
+.hup-modal__box { width: min(420px, 92vw); max-height: 90vh; overflow-y: auto; background: #fff; border-radius: 18px; box-shadow: 0 20px 60px rgba(20,24,40,.3); }
+.hup-modal__box:focus { outline: none; }
+.hup-modal__box.hup-modal__box--wide { width: min(900px, 96vw); max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; }
+.hup-modal__scroll { min-height: 0; overflow-y: auto; }
+/* Sin esto, los bloques dentro del área desplazable se encogían y su contenido se montaba (arreglo de Campos SEO 1.1.2). */
+.hup-modal__scroll > * { flex-shrink: 0; }
+.hup-modal__body { padding: 24px 24px 8px; display: flex; gap: 14px; }
+.hup-modal__foot { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 24px 20px; }
+.hup-toast--error { background: var(--hup-danger); }
+
+/* ===== 1.3.0 — agregado al adaptar HUP - Kit Ecommerce Chile ===== */
+/* Punto de color (dato del usuario, p. ej. color de una zona): <span class="hup-dot" style="--hup-dot:#378ADD"></span> */
+.hup-dot { display: inline-block; width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--hup-dot, var(--hup-primary)); box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--hup-border-strong); }
+/* Badge de función de pago: <span class="hup-badge hup-badge--pro">PRO</span> */
+.hup-badge--pro { height: 20px; padding: 0 8px; font-size: 11px; letter-spacing: .04em; background: var(--hup-ink); color: #fff; }
+/* Grupo de checkboxes: acciones en la cabecera, cuerpo con scroll y pie */
+.hup-checkgroup__actions { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.hup-checkgroup__actions + .hup-count { margin-left: 8px; }
+.hup-checkgroup__body--scroll { max-height: 236px; overflow-y: auto; }
+.hup-checkgroup__foot { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-top: 1px solid #f0f1f5; background: var(--hup-surface-2); border-radius: 0 0 var(--hup-radius-md) var(--hup-radius-md); }
+.hup-checkgroup.is-empty { border-color: #f1d9a8; }
+/* Barra de herramientas sobre una lista: búsqueda + acciones */
+.hup-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.hup-toolbar .hup-search { flex: 1; min-width: 220px; }
+/* Resultado de una verificación: <ul class="hup-checklist"><li class="is-ok|is-fail">…</li></ul> */
+.hup-checklist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+.hup-checklist li { display: flex; gap: 8px; align-items: flex-start; margin: 0; }
+.hup-checklist li::before { font-family: dashicons; font-size: 18px; line-height: 1.1; flex: none; }
+.hup-checklist li.is-ok::before { content: "\f12a"; color: var(--hup-success); }
+.hup-checklist li.is-fail::before { content: "\f153"; color: var(--hup-danger); }
+.hup-checklist small { display: block; color: var(--hup-muted); font-size: 12px; }
+
+/* ===== 1.4.0 ===== */
+/* Otros plugins HUP (grilla de la sección «Más de HUP»). El HTML lo imprime hup-ui/otros-plugins.php. */
+.hup-plugins { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+@media (max-width: 960px) { .hup-plugins { grid-template-columns: minmax(0, 1fr); } }
+.hup-plugins > li { margin: 0; }
+.hup-plugin { display: flex; gap: 14px; height: 100%; padding: 20px; background: var(--hup-surface); border: 1px solid var(--hup-border); border-radius: var(--hup-radius); box-shadow: var(--hup-shadow); }
+.hup-plugin__icon { width: 42px; height: 42px; flex: none; border-radius: 14px; background: var(--hup-plugin); color: #fff; display: grid; place-items: center; }
+.hup-plugin__icon .dashicons { font-size: 22px; width: 22px; height: 22px; }
+.hup-plugin__text { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+.hup-app .hup-plugin__name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; font-size: 14px; font-weight: 600; line-height: 1.35; }
+.hup-app .hup-plugin__desc { margin: 0; font-size: 13px; color: var(--hup-muted); }
+.hup-plugin__link { display: inline-flex; align-items: center; gap: 4px; margin-top: auto; padding-top: 6px; font-size: 13px; font-weight: 600; }
+.hup-plugin__link .dashicons { font-size: 14px; width: 14px; height: 14px; }
+
+/* ===== 1.5.0 ===== */
+/* Sección del Pro en el menú lateral: <a class="hup-nav__item">…Licencia<span class="hup-nav__pro">PRO</span></a> */
+.hup-nav__pro { display: inline-flex; align-items: center; height: 18px; margin-left: auto; padding: 0 6px; border-radius: 9px; font-size: 10px; font-weight: 600; letter-spacing: .04em; line-height: 1; background: var(--hup-ink); color: #fff; }
+.hup-app--nav-dark .hup-nav__pro { background: var(--hup-nav-active-icon); color: var(--hup-nav-bg); }
+/* Tarjeta «Free vs Pro». El HTML lo imprime hup-ui/free-vs-pro.php. */
+.hup-fvp__table th[scope="row"] { font-size: 13px; font-weight: 500; color: var(--hup-ink); background: none; border-bottom: 1px solid #eceef2; white-space: normal; }
+.hup-fvp__table tr:last-child th[scope="row"] { border-bottom: 0; }
+.hup-fvp__table thead th:not(:first-child), .hup-fvp__table td { width: 120px; text-align: center; }
+.hup-fvp__table .hup-fvp__pro { background: var(--hup-primary-soft); }
+.hup-fvp__table thead .hup-fvp__pro { color: var(--hup-primary); }
+.hup-fvp__yes { display: inline-flex; align-items: center; gap: 2px; font-weight: 600; color: var(--hup-success); }
+.hup-fvp__yes .dashicons { font-size: 20px; width: 20px; height: 20px; }
+.hup-fvp__no { color: var(--hup-subtle); }
+.hup-fvp ~ .hup-group-label { margin-top: 8px; }
+@media (max-width: 782px) { .hup-fvp__table thead th:not(:first-child), .hup-fvp__table td { width: 64px; padding-left: 6px; padding-right: 6px; } }

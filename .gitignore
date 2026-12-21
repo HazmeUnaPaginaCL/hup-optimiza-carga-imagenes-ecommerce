@@ -1,0 +1,16 @@
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Herramientas de desarrollo
+node_modules/
+.eslintcache
+
+# Configuración local de Claude Code
+.claude/
+
+# Paquetes construidos y exports de traducción (regenerables)
+*.zip
+wp-plugins-*.po

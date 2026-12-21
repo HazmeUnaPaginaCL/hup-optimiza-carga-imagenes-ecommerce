@@ -1,0 +1,14 @@
+{
+  "name": "hup-carga-imagenes-ecommerce",
+  "version": "1.0.0",
+  "description": "Herramientas de desarrollo. Este archivo NO se distribuye con el plugin.",
+  "private": true,
+  "license": "GPL-2.0-or-later",
+  "scripts": {
+    "lint": "eslint assets/js docs/examples",
+    "lint:fix": "eslint assets/js docs/examples --fix"
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0"
+  }
+}
