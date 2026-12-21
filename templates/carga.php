@@ -2,7 +2,8 @@
 /**
  * Sección «Carga de imágenes»: cobertura, bandeja y cuadrícula de pendientes.
  *
- * Variables: $can_use_media, $categories, $brands, $statuses (Admin\Page::render).
+ * Variables: $can_use_media, $categories, $brands, $statuses y $tray_sources
+ * (Admin\Page::render_section).
  *
  * @package HUP\CargaImagenes
  */
@@ -112,6 +113,12 @@ defined( 'ABSPATH' ) || exit;
 					<span class="dashicons dashicons-images-alt2" aria-hidden="true"></span>
 					<?php esc_html_e( 'Elegir de la biblioteca', 'hup-carga-imagenes-ecommerce' ); ?>
 				</button>
+				<?php foreach ( $tray_sources as $hupci_key => $hupci_source ) : ?>
+					<button class="hup-btn hup-btn--secondary" type="button" data-hupci-tray-source="<?php echo esc_attr( $hupci_key ); ?>" <?php disabled( ! $can_use_media ); ?>>
+						<span class="dashicons <?php echo esc_attr( $hupci_source['icon'] ); ?>" aria-hidden="true"></span>
+						<?php echo esc_html( $hupci_source['label'] ); ?>
+					</button>
+				<?php endforeach; ?>
 				<p class="hup-hint" data-hupci-tray-empty><?php esc_html_e( 'Las fotos listas aparecerán aquí.', 'hup-carga-imagenes-ecommerce' ); ?></p>
 				<ul class="hupci-tray-list" data-hupci-tray-list></ul>
 			</div>

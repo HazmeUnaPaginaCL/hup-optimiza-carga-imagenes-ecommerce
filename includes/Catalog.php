@@ -203,11 +203,23 @@ final class Catalog {
 
 	private function format_item( \WP_Post $post, \WC_Product $product ): array {
 		$title = trim( wp_strip_all_tags( $post->post_title ) );
-		return array(
+		$item  = array(
 			'id'    => (int) $post->ID,
 			'title' => '' !== $title ? $title : __( 'Sin título', 'hup-carga-imagenes-ecommerce' ),
 			'sku'   => $product->get_sku( 'edit' ),
 		);
+
+		/**
+		 * Datos de un producto en la cuadrícula, la revisión por SKU y la vista
+		 * previa. El JS los recibe tal cual en `hupci.cuadricula.tarjeta`.
+		 * Las claves del plugin (id, title, sku) se reponen después del filtro.
+		 *
+		 * @param array       $item    Datos del producto.
+		 * @param \WC_Product $product Producto.
+		 */
+		$filtered = apply_filters( 'hupci_producto_item', $item, $product );
+
+		return array_merge( is_array( $filtered ) ? $filtered : array(), $item );
 	}
 
 	private function is_pending( \WC_Product $product ): bool {

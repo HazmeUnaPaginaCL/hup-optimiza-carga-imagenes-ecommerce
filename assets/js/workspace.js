@@ -441,6 +441,17 @@
 		const sibling = cards.find((existing) => Number(existing.dataset.hupciProductId) > item.id);
 		grid.insertBefore(card, sibling || null);
 		rows.set(item.id, row);
+		/**
+		 * Se dibujó la tarjeta de un producto. Los addons agregan aquí sus acciones.
+		 *
+		 * @param {HTMLElement} card Tarjeta (article).
+		 * @param {Object}      item Datos del producto (filtro PHP hupci_producto_item).
+		 * @param {Object}      context { foot: pie de la tarjeta, readOnly: true en «Con foto propia» }.
+		 */
+		window.wp?.hooks?.doAction('hupci.cuadricula.tarjeta', card, item, {
+			foot: card.querySelector('.hupci-item-foot'),
+			readOnly,
+		});
 		return true;
 	}
 
@@ -912,6 +923,21 @@
 
 	if (canUseMedia) {
 		tray = window.hupciTray(workspace, config, { onChange: updateControls });
+		// Lo que un addon puede usar de la bandeja (ver docs/hooks.md).
+		const trayApi = Object.freeze({
+			root: workspace.querySelector('[data-hupci-tray]'),
+			addImages: tray.addImages,
+			queueFiles: tray.queueFiles,
+			selected: tray.selected,
+			ready: tray.ready,
+		});
+		const announceTray = () => window.wp?.hooks?.doAction('hupci.bandeja.lista', trayApi);
+		// Espera a que carguen los scripts de los addons, que van después en el pie.
+		if (document.readyState === 'loading') {
+			document.addEventListener('DOMContentLoaded', announceTray, { once: true });
+		} else {
+			announceTray();
+		}
 		matchSku?.addEventListener('click', reviewSku);
 		sameImage?.addEventListener('click', reviewSameImage);
 		find('review-confirm', reviewDialog)?.addEventListener('click', applyReview);

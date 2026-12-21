@@ -1,0 +1,214 @@
+# Hooks para addons — HUP - Carga de Imágenes para WooCommerce
+
+Un addon (por ejemplo, el Pro) es **otro plugin**: no edita este código, se
+engancha aquí. Regla de oro: **el addon suma, nunca reemplaza**. Los filtros
+reponen las claves del plugin después de cada llamada, así que un addon roto
+falla solo él.
+
+Ejemplo completo y probado: [`examples/hupci-addon-ejemplo.php`](examples/hupci-addon-ejemplo.php)
+y [`examples/hupci-addon-ejemplo.js`](examples/hupci-addon-ejemplo.js).
+
+| Hook | Tipo | Para qué |
+|---|---|---|
+| `hupci_register_addon` | acción PHP | El plugin terminó de cargar |
+| `hupci_pro_estado` | filtro PHP | Header «… Pro» con insignias |
+| `hupci_admin_secciones` | filtro PHP | Sumar secciones al menú del panel |
+| `hupci_seccion_{clave}` | acción PHP | Imprimir el contenido de una sección (propia o del plugin) |
+| `hupci_admin_enqueue` | acción PHP | Encolar los assets del addon en el panel |
+| `hupci_admin_config` | filtro PHP | Sumar datos a `window.hupciConfig` |
+| `hupci_producto_item` | filtro PHP | Sumar datos a cada producto de la cuadrícula |
+| `hupci_tray_sources` | filtro PHP | Botones extra en la bandeja |
+| `hupci.cuadricula.tarjeta` | acción JS (`wp.hooks`) | Agregar acciones a cada tarjeta de producto |
+| `hupci.bandeja.lista` | acción JS (`wp.hooks`) | Recibir la API de la bandeja |
+| `hupci()->asignar_imagen()` / `deshacer()` | API PHP | Asignar y deshacer desde las rutas REST del addon |
+
+---
+
+## Arranque
+
+### `hupci_register_addon` (acción)
+
+```php
+add_action( 'hupci_register_addon', function ( string $version ) {
+    if ( version_compare( $version, '1.0.0', '<' ) ) {
+        return; // Versión del gratuito demasiado antigua.
+    }
+    // Registrar aquí los hooks del addon.
+} );
+```
+
+Se dispara en `plugins_loaded` (prioridad 10), solo si WooCommerce está activo.
+Si el gratuito no está activo nunca se dispara: el addon no carga nada y no
+provoca errores. `HUPCI_VERSION` también está disponible como constante.
+
+## Panel
+
+### `hupci_pro_estado` (filtro)
+
+```php
+add_filter( 'hupci_pro_estado', fn () => array( 'activo' => true, 'licencia' => $licencia_ok ) );
+```
+
+- `activo` (bool): el header pasa a «HUP - Carga de Imágenes para WooCommerce Pro» con la insignia PRO,
+  y la tarjeta Free vs Pro de «Más de HUP» muestra «Incluido».
+- `licencia`: `true` → «Licencia activa»; `false` → «Sin licencia»; `null` → sin insignia
+  (addon todavía sin sistema de licencias).
+
+El gratuito no valida nada: muestra lo que dice el addon.
+
+### `hupci_admin_secciones` (filtro)
+
+```php
+add_filter( 'hupci_admin_secciones', function ( array $secciones ) {
+    $secciones['licencia'] = array(
+        'label' => 'Licencia',
+        'icon'  => 'dashicons-lock',
+        'desc'  => 'Activa tu licencia para recibir actualizaciones.',
+        'pro'   => true, // muestra <span class="hup-nav__pro">PRO</span>
+    );
+    return $secciones;
+} );
+```
+
+Las secciones del addon van entre «Guía» y «Más de HUP». Las claves del
+plugin (`carga`, `por-defecto`, `guia`, `mas-de-hup`) no se pueden quitar ni
+cambiar. Máximo 7 secciones en total: el addon tiene 3 lugares.
+La URL de una sección es `HUP\CargaImagenes\Plugin::admin_url( 'clave' )`.
+
+### `hupci_seccion_{clave}` (acción)
+
+Imprime el contenido de la sección abierta, dentro de `<main class="hup-main">`
+y después de su `.hup-page-head`. Usa solo componentes de hup-ui. También se
+dispara para las secciones del plugin, después de su contenido, por si el addon
+quiere sumar una tarjeta (por ejemplo `hupci_seccion_carga`).
+
+### `hupci_admin_enqueue` (acción)
+
+```php
+add_action( 'hupci_admin_enqueue', function ( string $tab ) {
+    if ( 'carga' === $tab ) {
+        wp_enqueue_script( 'mi-addon', $url, array( 'hupci-workspace', 'wp-hooks' ), $ver, true );
+    }
+} );
+```
+
+Se dispara solo en la pantalla del panel (hook
+`HUP\CargaImagenes\Admin\Page::HOOK`), después de encolar hup-ui y los assets
+del plugin. Handles útiles: `hupci-tray` y `hupci-workspace` (sección `carga`),
+`hupci-placeholders` (sección `por-defecto`) y `hupci-panel` (CSS).
+
+### `hupci_admin_config` (filtro)
+
+Suma claves a `window.hupciConfig`. Las del plugin se reponen, así que usa
+claves propias (`miAddon…`). Para datos grandes, mejor tu propio
+`wp_add_inline_script`.
+
+## Cuadrícula de productos
+
+### `hupci_producto_item` (filtro PHP)
+
+```php
+add_filter( 'hupci_producto_item', function ( array $item, WC_Product $product ) {
+    $item['busqueda'] = trim( $product->get_name() . ' ' . $product->get_sku() );
+    return $item;
+}, 10, 2 );
+```
+
+Se aplica a cada producto que devuelven `/pending`, `/sku-matches`, la
+vista previa y Deshacer. `id`, `title` y `sku` se reponen después del filtro.
+Mantén los datos chicos: la cuadrícula carga 24 productos por página.
+
+### `hupci.cuadricula.tarjeta` (acción JS)
+
+```js
+wp.hooks.addAction( 'hupci.cuadricula.tarjeta', 'mi-addon', ( card, item, { foot, readOnly } ) => {
+    if ( readOnly ) {
+        return; // Grupo «Con foto propia»: tarjetas de solo lectura.
+    }
+    const boton = document.createElement( 'a' );
+    boton.className = 'hup-btn hup-btn--secondary';
+    boton.textContent = 'Buscar en Google';
+    foot.append( boton );
+} );
+```
+
+Se dispara cada vez que se dibuja una tarjeta, también al volver a dibujarla
+tras Deshacer. `card` es el `<article>`, `item` los datos del filtro PHP y
+`foot` el pie de la tarjeta, donde van los botones. Usa clases de hup-ui.
+
+## Bandeja
+
+### `hupci_tray_sources` (filtro PHP)
+
+```php
+add_filter( 'hupci_tray_sources', function ( array $sources ) {
+    $sources['url'] = array( 'label' => 'Pegar dirección', 'icon' => 'dashicons-admin-links' );
+    return $sources;
+} );
+```
+
+Cada fuente se imprime como botón `[data-hupci-tray-source="clave"]` bajo
+«Elegir de la biblioteca». El plugin no trae ninguna: solo dibuja el botón y
+el addon le da comportamiento con `hupci.bandeja.lista`.
+
+### `hupci.bandeja.lista` (acción JS)
+
+```js
+wp.hooks.addAction( 'hupci.bandeja.lista', 'mi-addon', ( bandeja ) => {
+    bandeja.root.querySelector( '[data-hupci-tray-source="url"]' )
+        ?.addEventListener( 'click', async () => {
+            const { id, title, url } = await miAddonTraerImagen(); // REST del addon
+            bandeja.addImages( [ { imageId: id, title, url } ] );
+        } );
+} );
+```
+
+Se dispara una vez, en `DOMContentLoaded`, solo si el usuario puede subir
+medios (`upload_files`). La API (objeto congelado):
+
+| Miembro | Qué hace |
+|---|---|
+| `root` | El `<aside>` de la bandeja (`[data-hupci-tray]`); el área de soltar es `[data-hupci-tray-drop]` |
+| `addImages( [ { imageId, title, url } ] )` | Suma adjuntos **que ya están en la biblioteca**. `url` es la miniatura (http/https). Devuelve las entradas |
+| `queueFiles( files )` | Encola objetos `File` (o un `FileList`): se suben a la biblioteca con la ruta nativa `wp/v2/media` |
+| `selected()` / `ready()` | Foto activa y fotos listas para asignar |
+
+**Imágenes desde internet:** el gratuito no hace llamadas externas. El addon
+descarga la imagen en su propia ruta REST (por ejemplo con
+`media_sideload_image()`) y entrega el adjunto con `addImages()`. Para aceptar
+imágenes arrastradas desde otra pestaña, el addon escucha `dragover`/`drop` en
+`[data-hupci-tray-drop]` (el gratuito solo reacciona a archivos, `Files`).
+
+## API PHP: asignar y deshacer
+
+Para rutas REST del addon bajo **su propio namespace** que reutilicen la
+asignación y el Deshacer del gratuito:
+
+```php
+$resultado = hupci()->asignar_imagen( $product_id, $attachment_id );
+// array( 'id' => …, 'image_id' => …, 'image_url' => miniatura, 'undo_token' => '32 hex' ) o WP_Error
+
+$producto = hupci()->deshacer( $product_id, $undo_token );
+// array( 'id' => …, 'title' => …, 'sku' => … ) o WP_Error
+```
+
+- Exigen `manage_woocommerce`, `edit_post` sobre el producto y `read_post`
+  sobre el adjunto; usan el mismo bloqueo por producto que la cuadrícula.
+- `asignar_imagen()` no pisa una foto real (409 `hupci_image_exists`).
+  Repetir la misma asignación devuelve el mismo comprobante.
+- El comprobante dura 30 minutos, es del usuario que asignó y se invalida si
+  la imagen del producto cambia después (409 `hupci_undo_conflict`).
+- Los `WP_Error` traen `status` en sus datos: se pueden devolver tal cual
+  desde un callback REST.
+- `hupci()` devuelve `null` si WooCommerce no está activo.
+
+Códigos de error: `hupci_forbidden` (403), `hupci_target_unavailable` (404),
+`hupci_invalid_image` (400), `hupci_image_exists`, `hupci_assignment_busy` y
+`hupci_undo_conflict` (409), `hupci_save_failed` (500).
+
+## Prefijos reservados
+
+El gratuito usa `hupci_` (opciones, transients, hooks), `hupci/v1` (REST),
+`hupci-` (CSS) y `data-hupci-*`. El Pro debe usar los suyos (`hupcip_`,
+`hupcip/v1`, `hupcip-`): el `uninstall.php` del gratuito borra solo `hupci_…`
+con el `_` escapado, así que no toca `hupcip_…`.

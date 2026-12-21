@@ -305,7 +305,8 @@ final class Page {
 			case 'carga':
 				$categories = $this->get_filter_terms( 'product_cat' );
 				$brands     = $this->get_filter_terms( 'product_brand' );
-				$statuses   = get_post_stati( array( 'internal' => false ), 'objects' );
+				$statuses     = get_post_stati( array( 'internal' => false ), 'objects' );
+				$tray_sources = $this->tray_sources();
 				require HUPCI_PATH . 'templates/carga.php';
 				break;
 			case 'por-defecto':
@@ -318,6 +319,34 @@ final class Page {
 				require HUPCI_PATH . 'templates/mas-de-hup.php';
 				break;
 		}
+	}
+
+	/**
+	 * Botones extra de la bandeja, junto a «Elegir de la biblioteca».
+	 *
+	 * El plugin no trae ninguno. Un addon los suma con `hupci_tray_sources` y
+	 * los conecta desde JS con la acción `hupci.bandeja.lista`.
+	 *
+	 * @return array<string, array{label:string, icon:string}>
+	 */
+	private function tray_sources(): array {
+		/**
+		 * @param array $sources clave => array( 'label' => texto, 'icon' => dashicon ).
+		 */
+		$filtered = apply_filters( 'hupci_tray_sources', array() );
+		$sources  = array();
+		foreach ( is_array( $filtered ) ? $filtered : array() as $key => $source ) {
+			$key = sanitize_key( (string) $key );
+			if ( '' === $key || ! is_array( $source ) || empty( $source['label'] ) ) {
+				continue;
+			}
+			$sources[ $key ] = array(
+				'label' => (string) $source['label'],
+				'icon'  => sanitize_html_class( (string) ( $source['icon'] ?? 'dashicons-admin-links' ) ),
+			);
+		}
+
+		return $sources;
 	}
 
 	private function get_filter_terms( string $taxonomy ): array {

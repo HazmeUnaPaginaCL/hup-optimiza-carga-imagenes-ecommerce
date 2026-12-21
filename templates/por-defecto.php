@@ -2,7 +2,7 @@
 /**
  * Sección «Imágenes por defecto»: imagen global, reglas y vista previa.
  *
- * Variables: $can_use_media (Admin\Page::render).
+ * Variables: $can_use_media (Admin\Page::render_section).
  *
  * @package HUP\CargaImagenes
  */
