@@ -158,7 +158,7 @@ defined( 'ABSPATH' ) || exit;
 					<span class="hup-label" id="hupci-modo-label"><?php esc_html_e( 'Al soltar una foto', 'hup-optimiza-carga-imagenes-ecommerce' ); ?></span>
 					<div class="hup-seg" role="radiogroup" aria-labelledby="hupci-modo-label">
 						<label><input type="radio" name="hupci_modo_carga" value="confirmar"><span><?php esc_html_e( 'Pedir confirmación', 'hup-optimiza-carga-imagenes-ecommerce' ); ?></span></label>
-						<label><input type="radio" name="hupci_modo_carga" value="directo"><span><?php esc_html_e( 'Guardar al tiro', 'hup-optimiza-carga-imagenes-ecommerce' ); ?></span></label>
+						<label><input type="radio" name="hupci_modo_carga" value="directo"><span><?php esc_html_e( 'Guardar inmediatamente', 'hup-optimiza-carga-imagenes-ecommerce' ); ?></span></label>
 					</div>
 				</div>
 				<div class="hup-notice hup-notice--warning hupci-pending-bar" data-hupci-pending-bar hidden>

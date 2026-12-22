@@ -4,7 +4,7 @@
  *
  * Hoy solo una: qué pasa al soltar una foto sobre un producto en «Carga de
  * imágenes». «confirmar» la deja puesta sin guardar hasta que el usuario la
- * confirma; «directo» la guarda al tiro.
+ * confirma; «directo» la guarda inmediatamente.
  *
  * @package HUP\CargaImagenes
  */
