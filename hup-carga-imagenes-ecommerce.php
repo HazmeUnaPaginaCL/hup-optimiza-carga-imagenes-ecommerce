@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name:          HUP - Carga de Imágenes para WooCommerce
+ * Plugin Name:          HUP - Carga de Imágenes Ecommerce
  * Plugin URI:           https://hazmeunapagina.cl/hup-carga-imagenes-ecommerce
  * Description:          Completa la imagen principal de tus productos desde una cuadrícula de pendientes, con bandeja de fotos, coincidencias por SKU e imágenes por defecto.
  * Version:              1.0.0

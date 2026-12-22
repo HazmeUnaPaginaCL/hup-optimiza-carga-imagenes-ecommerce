@@ -14,3 +14,9 @@ node_modules/
 # Paquetes construidos y exports de traducción (regenerables)
 *.zip
 wp-plugins-*.po
+
+# Documentos internos y bancos de prueba (no van al repo, como en Campos SEO)
+CLAUDE.md
+TASKS.md
+tests/
+hup-ui/CLAUDE.md

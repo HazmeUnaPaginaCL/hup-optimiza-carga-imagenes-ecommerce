@@ -212,7 +212,7 @@ final class Page {
 		$sections = $this->sections();
 		$current  = $this->current_tab( $sections );
 		$pro      = Pro::estado();
-		$name     = __( 'HUP - Carga de Imágenes para WooCommerce', 'hup-carga-imagenes-ecommerce' );
+		$name     = __( 'HUP - Carga de Imágenes Ecommerce', 'hup-carga-imagenes-ecommerce' );
 		?>
 		<div class="wrap">
 			<h1 class="screen-reader-text"><?php echo esc_html( $name ); ?></h1>
