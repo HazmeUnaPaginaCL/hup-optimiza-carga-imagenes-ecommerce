@@ -219,9 +219,10 @@
 	border-color: var(--hup-primary);
 }
 
-.hupci-item-pending {
+.hupci-item-foot > .hupci-item-pending:not([hidden]) {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: 8px;
-	width: 100%;
 }
 
 .hupci-session-list {
@@ -306,8 +307,34 @@
 }
 
 .hupci-item .hupci-item-foot {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: 8px;
 	padding: 12px 16px;
+}
+
+/* «Asignar aquí» y «Elegir imagen» en dos columnas; el resto (Confirmar/Quitar,
+   errores y lo que sume un addon, como «Buscar en Google») a lo ancho. */
+.hupci-item-foot > * {
+	grid-column: 1 / -1;
+}
+
+.hupci-item-foot > [data-hupci-assign],
+.hupci-item-foot > [data-hupci-choose] {
+	grid-column: auto;
+}
+
+.hupci-item-foot > [data-hupci-assign][hidden] + [data-hupci-choose] {
+	grid-column: 1 / -1;
+}
+
+.hupci-item-foot > .hup-btn,
+.hupci-item-pending > .hup-btn {
+	justify-content: center;
+	min-width: 0;
+	padding-inline: 8px;
+	white-space: normal;
+	text-align: center;
 }
 
 .hupci-item-foot .hup-error {
