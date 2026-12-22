@@ -48,6 +48,13 @@ final class Referencias {
 		return $this->aplicar( self::mapa( $pares, wp_upload_dir()['baseurl'] ), $nombres );
 	}
 
+	/** Ruta relativa de $nombre en la misma carpeta que $relativa («2026/12/a.jpg» + «b.webp»). */
+	public static function junto( string $relativa, string $nombre ): string {
+		$dir = dirname( $relativa );
+
+		return '.' === $dir || '' === $dir ? $nombre : $dir . '/' . $nombre;
+	}
+
 	/**
 	 * Todas las formas en que una ruta vieja puede aparecer en la base de datos:
 	 * URL absoluta (http, https y sin esquema), con barras escapadas (JSON) y la

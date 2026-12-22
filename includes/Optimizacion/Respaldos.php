@@ -58,6 +58,15 @@ final class Respaldos {
 		return Archivos::copiar( $archivo, self::ruta( $id, wp_basename( $archivo ) ) );
 	}
 
+	/** Copia el original completo de una subida «-scaled» (se guarda aparte del principal). */
+	public function guardar_completo( int $id, string $archivo ): bool {
+		if ( ! $this->ajustes->get( 'respaldo' ) || ! is_file( $archivo ) || ! Archivos::carpeta( self::dir(), true ) ) {
+			return false;
+		}
+
+		return Archivos::copiar( $archivo, self::dir() . '/' . $id . '-completo_' . sanitize_file_name( wp_basename( $archivo ) ) );
+	}
+
 	public function guardar_pendiente( string $original, string $webp ): bool {
 		if ( ! $this->ajustes->get( 'respaldo' ) || ! is_file( $original ) || ! Archivos::carpeta( self::dir(), true ) ) {
 			return false;
@@ -93,12 +102,18 @@ final class Respaldos {
 		return $found[0] ?? '';
 	}
 
+	public function buscar_completo( int $id ): string {
+		$found = Archivos::buscar( self::dir() . '/' . $id . '-completo_*' );
+
+		return $found[0] ?? '';
+	}
+
 	/** @return string[] Respaldos reales (sin guardas ni provisionales). */
 	public function archivos(): array {
 		return array_values(
 			array_filter(
 				Archivos::buscar( self::dir() . '/*' ),
-				static fn( string $f ): bool => (bool) preg_match( '/^\d+_/', wp_basename( $f ) )
+				static fn( string $f ): bool => (bool) preg_match( '/^\d+(?:-completo)?_/', wp_basename( $f ) )
 			)
 		);
 	}
@@ -107,7 +122,7 @@ final class Respaldos {
 	public function ids(): array {
 		$ids = array();
 		foreach ( $this->archivos() as $archivo ) {
-			$ids[] = (int) strtok( wp_basename( $archivo ), '_' );
+			$ids[] = (int) wp_basename( $archivo );
 		}
 
 		return array_values( array_unique( $ids ) );
@@ -125,7 +140,8 @@ final class Respaldos {
 	}
 
 	/**
-	 * Devuelve un adjunto a su JPG o PNG original.
+	 * Devuelve un adjunto a su JPG o PNG original (y, si lo había, también el
+	 * original completo de una subida «-scaled»).
 	 *
 	 * @return array{id:int,file:string}|\WP_Error
 	 */
@@ -137,52 +153,66 @@ final class Respaldos {
 
 		Convertidor::cargar_herramientas();
 
-		$actual  = (string) get_attached_file( $id );
-		$nombre  = (string) preg_replace( '/^\d+_/', '', wp_basename( $respaldo ) );
-		$destino = trailingslashit( '' !== $actual ? dirname( $actual ) : wp_upload_dir()['path'] ) . $nombre;
-
+		$actual = (string) get_attached_file( $id );
+		$dir    = '' !== $actual ? dirname( $actual ) : wp_upload_dir()['path'];
+		// Mientras era WebP otra subida pudo tomar el nombre del original.
+		$destino = trailingslashit( $dir ) . wp_unique_filename( $dir, (string) preg_replace( '/^\d+_/', '', wp_basename( $respaldo ) ) );
 		if ( ! Archivos::copiar( $respaldo, $destino ) ) {
 			return new \WP_Error( 'hupci_webp_copia_fallida', __( 'No se pudo restaurar el archivo original.', 'hup-carga-imagenes-ecommerce' ), array( 'status' => 500 ) );
 		}
 
-		$meta = wp_get_attachment_metadata( $id );
-		if ( '' !== $actual && $actual !== $destino ) {
-			// Las referencias vuelven al original antes de borrar el WebP.
-			$extension = pathinfo( $nombre, PATHINFO_EXTENSION );
-			$pares     = array( _wp_relative_upload_path( $actual ) => _wp_relative_upload_path( $destino ) );
-			$dir_viejo = trailingslashit( dirname( _wp_relative_upload_path( $actual ) ) );
-			$dir_nuevo = trailingslashit( dirname( _wp_relative_upload_path( $destino ) ) );
-			foreach ( (array) ( $meta['sizes'] ?? array() ) as $size ) {
-				if ( ! empty( $size['file'] ) ) {
-					$pares[ $dir_viejo . $size['file'] ] = $dir_nuevo . preg_replace( '/\.webp$/i', '.' . $extension, $size['file'] );
-				}
+		$completo_respaldo = $this->buscar_completo( $id );
+		$completo          = '';
+		if ( '' !== $completo_respaldo ) {
+			$completo = trailingslashit( $dir ) . wp_unique_filename( $dir, (string) preg_replace( '/^\d+-completo_/', '', wp_basename( $completo_respaldo ) ) );
+			if ( ! Archivos::copiar( $completo_respaldo, $completo ) ) {
+				$completo = '';
 			}
-			$this->referencias->reescribir( $pares );
-
-			foreach ( (array) ( $meta['sizes'] ?? array() ) as $size ) {
-				if ( ! empty( $size['file'] ) ) {
-					Archivos::borrar( trailingslashit( dirname( $actual ) ) . $size['file'] );
-				}
-			}
-			if ( ! empty( $meta['original_image'] ) ) {
-				Archivos::borrar( trailingslashit( dirname( $actual ) ) . $meta['original_image'] );
-			}
-			Archivos::borrar( $actual );
 		}
+
+		$extra = '' !== $actual ? Convertidor::archivos_extra( $id, $actual ) : array(
+			'sizes'    => array(),
+			'original' => '',
+		);
 
 		update_attached_file( $id, $destino );
 		$mime = wp_check_filetype( $destino )['type'];
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- wp_update_post no permite cambiar post_mime_type de un adjunto sin efectos laterales; se limpia la caché después.
-		$wpdb->update( $wpdb->posts, array( 'post_mime_type' => $mime ), array( 'ID' => $id ) );
+		$wpdb->update(
+			$wpdb->posts,
+			array(
+				'post_mime_type' => $mime,
+				'guid'           => '' !== $actual ? str_replace( wp_basename( $actual ), wp_basename( $destino ), (string) get_the_guid( $id ) ) : (string) get_the_guid( $id ),
+			),
+			array( 'ID' => $id )
+		);
 		clean_post_cache( $id );
 
 		$nueva = wp_generate_attachment_metadata( $id, $destino );
 		if ( is_array( $nueva ) ) {
+			if ( '' !== $completo ) {
+				$nueva['original_image'] = wp_basename( $completo );
+			}
 			wp_update_attachment_metadata( $id, $nueva );
 		}
 
+		if ( '' !== $actual && $actual !== $destino ) {
+			// Las referencias vuelven al original; después se borran los WebP.
+			$this->referencias->reescribir( Convertidor::pares( $actual, $extra, $destino, is_array( $nueva ) ? $nueva : array(), $completo ) );
+
+			foreach ( array_unique( $extra['sizes'] ) as $tamano ) {
+				Archivos::borrar( $tamano );
+			}
+			if ( '' !== $completo ) {
+				Archivos::borrar( $extra['original'] );
+			}
+			Archivos::borrar( $actual );
+			Archivos::borrar( (string) preg_replace( '/\.webp$/i', '.avif', $actual ) );
+		}
+
 		Archivos::borrar( $respaldo );
+		Archivos::borrar( $completo_respaldo );
 		delete_post_meta( $id, Convertidor::META_OMITIDA );
 		Convertidor::olvidar_pendientes();
 

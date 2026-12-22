@@ -22,6 +22,10 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 function hupci_uninstall_site(): void {
 	global $wpdb;
 
+	// Normalmente ya los quitó la desactivación; por si acaso.
+	wp_clear_scheduled_hook( 'hupci_webp_cola_paso' );
+	wp_clear_scheduled_hook( 'hupci_webp_limpieza' );
+
 	$prefix   = $wpdb->esc_like( 'hupci_' ) . '%';
 	$patterns = array(
 		$prefix,

@@ -53,6 +53,9 @@ add_action(
 	}
 );
 
+// Sin eventos de WP-Cron huérfanos; la cola WebP queda en pausa.
+register_deactivation_hook( __FILE__, array( HUP\CargaImagenes\Optimizacion\Modulo::class, 'desactivar' ) );
+
 add_action(
 	'plugins_loaded',
 	static function (): void {

@@ -33,6 +33,11 @@ final class Calidad {
 		$this->forzada = null === $calidad ? null : max( 1, min( 100, $calidad ) );
 	}
 
+	/** Calidad forzada en este momento, o null si rige la configurada. */
+	public function forzada(): ?int {
+		return $this->forzada;
+	}
+
 	public function salida(): int {
 		return $this->forzada ?? (int) $this->ajustes->get( 'calidad' );
 	}

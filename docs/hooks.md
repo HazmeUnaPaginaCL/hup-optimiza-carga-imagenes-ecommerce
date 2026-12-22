@@ -23,6 +23,7 @@ y [`examples/hupci-addon-ejemplo.js`](examples/hupci-addon-ejemplo.js).
 | `hupci.bandeja.lista` | acción JS (`wp.hooks`) | Recibir la API de la bandeja |
 | `hupci_webp_convertida`, `hupci_webp_omitida`, `hupci_webp_fallida`, `hupci_webp_revertida` | acciones PHP | Eventos de la optimización WebP |
 | `hupci_webp_reescribir_referencias` | filtro PHP | Omitir la actualización de URLs de una conversión |
+| `hupci_webp_omitir_subida` | filtro PHP | Dejar una subida sin convertir (conversión al subir) |
 | `hupci()->asignar_imagen()` / `deshacer()` | API PHP | Asignar y deshacer desde las rutas REST del addon |
 | `hupci()->optimizacion()` | API PHP | Convertir, revertir y leer respaldos y ajustes WebP |
 
@@ -269,6 +270,8 @@ $m->respaldos->revertir( $attachment_id );    // vuelve al original, si hay copi
 $m->respaldos->ids();                         // IDs con copia del original
 $m->exclusiones->excluida( $attachment_id );
 $m->ajustes->todos();
+$m->cola->iniciar();                          // conversión de la biblioteca en segundo plano
+$m->cola->estado();                           // estado, hechas, total, errores, ahorro_kb, registro
 ```
 
 - `convertir()` no exige capacidades: quien la llama revisa `current_user_can()`.
@@ -276,11 +279,16 @@ $m->ajustes->todos();
 - Si el respaldo está activado y no se puede guardar, no convierte
   (500 `hupci_webp_respaldo`): nunca borra un original sin copia.
 - Con el plugin WebP Image Converter activo no convierte (409 `hupci_webp_conflicto`).
+- Un WebP nunca pisa otro archivo: si `foto.webp` ya existe, se usa `foto-1.webp`.
+- En las subidas «-scaled» también se convierte el original completo, con su propia copia.
+- La cola usa WP-Cron. Con `DISABLE_WP_CRON` (o si el cron no llega) avanza con las
+  consultas del panel a `/webp/cola`, así que conviene consultarla en serie, no en paralelo.
 
 ### Acciones
 
 - `hupci_webp_convertida( int $id, array $resultado )`: `original`, `webp` y
-  `ahorro` en KB (el ahorro cuenta miniaturas), `avif`, `reescritas`.
+  `ahorro` en KB (el ahorro cuenta miniaturas), `avif`, `reescritas`. Con
+  `subida` true si se convirtió al subir (ahí el ahorro es solo el archivo principal).
 - `hupci_webp_omitida( int $id, string $mensaje )`: el WebP pesaba más y se
   conservó el original (queda marcado y sale de pendientes).
 - `hupci_webp_fallida( int $id, WP_Error $error )`.
@@ -290,6 +298,35 @@ $m->ajustes->todos();
 
 `( bool $reescribir, array $mapa )`: devuelve `false` para no actualizar las URL
 viejas en el contenido, los meta y las opciones en esa conversión.
+
+### `hupci_webp_omitir_subida` (filtro)
+
+`( bool $omitir, string $archivo )`: con la conversión al subir activada, devuelve
+`true` para dejar ese archivo en JPG o PNG. El adjunto todavía no existe: solo
+se puede decidir por la ruta.
+
+### REST (`hupci/v1`)
+
+Todas piden `manage_woocommerce` + `upload_files`; las que tocan una imagen,
+`edit_post` sobre ella; la cola, además `edit_others_posts`.
+
+| Ruta | Método | Qué hace |
+|---|---|---|
+| `/webp/estado` | GET | Pendientes, ahorro, copias, soporte WebP/AVIF, conflicto y cola |
+| `/webp/ajustes` | GET, POST | Leer o guardar ajustes (solo las claves enviadas) |
+| `/webp/convertir` | POST `id` | Convertir una imagen |
+| `/webp/revertir` | POST `id` | Volver al original |
+| `/webp/excluir` | POST `id`, `excluir` | Marcar o desmarcar «No convertir» |
+| `/webp/vista-previa` | POST `calidad`, `id` (opcional) | WebP de prueba sin tocar la imagen |
+| `/webp/cola` | GET, POST `accion` | Estado o `iniciar` · `pausar` · `reanudar` · `cancelar` |
+
+### WP-CLI
+
+```bash
+wp hupci webp estado
+wp hupci webp convertir [<id>...] [--limite=<n>] [--calidad=<10-100>] [--simular]
+wp hupci webp revertir <id>... | --todas [--yes]
+```
 
 ## Prefijos reservados
 

@@ -177,13 +177,15 @@ final class Convertidor {
 		if ( ! is_wp_error( $editor ) ) {
 			// get_output_format() vuelve a llamar set_quality() sin valor cuando el
 			// formato cambia y la reinicia; el filtro de Calidad responde la forzada.
+			// Al terminar se devuelve la que había (p. ej. --calidad de WP-CLI).
+			$previa = $this->calidad->forzada();
 			$this->calidad->forzar( $calidad );
 			$editor->set_quality( $calidad );
 			if ( method_exists( $editor, 'maybe_exif_rotate' ) ) {
 				$editor->maybe_exif_rotate();
 			}
 			$guardado = $editor->save( $destino, $mime );
-			$this->calidad->forzar( null );
+			$this->calidad->forzar( $previa );
 			if ( ! is_wp_error( $guardado ) && ! empty( $guardado['path'] ) ) {
 				return (string) $guardado['path'];
 			}
@@ -310,10 +312,10 @@ final class Convertidor {
 		}
 
 		$calidad = $this->calidad->salida();
-		$antes   = $this->ocupado( $id, $archivo );
-		$webp    = (string) preg_replace( '/\.(jpe?g|png)$/i', '.webp', $archivo );
+		$extra   = self::archivos_extra( $id, $archivo );
+		$antes   = $this->ocupado( $archivo, $extra );
 
-		$escrito = $this->codificar_mejor( $archivo, $webp, $calidad );
+		$escrito = $this->codificar_mejor( $archivo, self::destino_libre( $archivo, 'webp' ), $calidad );
 		if ( is_wp_error( $escrito ) ) {
 			return $this->fallo( $id, $escrito );
 		}
@@ -327,12 +329,7 @@ final class Convertidor {
 			Archivos::borrar( $webp );
 			update_post_meta( $id, self::META_OMITIDA, time() );
 			self::olvidar_pendientes();
-			$mensaje = sprintf(
-				/* translators: 1: KB del original, 2: KB que pesaría el WebP. */
-				__( 'Se conserva el original: el WebP pesaría más (%1$d KB → %2$d KB).', 'hup-carga-imagenes-ecommerce' ),
-				$kb_original,
-				$kb_webp
-			);
+			$mensaje = self::mensaje_omitida( $kb_original, $kb_webp );
 
 			/**
 			 * La imagen se dejó en su formato porque el WebP pesaba más.
@@ -353,33 +350,35 @@ final class Convertidor {
 			);
 		}
 
-		$avif = false;
+		$avif = '';
 		if ( $this->ajustes->get( 'avif' ) && self::soporta( 'image/avif' ) ) {
-			$avif = ! is_wp_error( $this->codificar( $archivo, (string) preg_replace( '/\.(jpe?g|png)$/i', '.avif', $archivo ), $calidad, 'image/avif' ) );
+			$hecho = $this->codificar( $archivo, self::destino_libre( $archivo, 'avif' ), $calidad, 'image/avif' );
+			$avif  = is_wp_error( $hecho ) ? '' : $hecho;
 		}
 
 		// Respaldo ANTES de borrar nada. Si está activado y no se puede guardar
 		// (disco lleno, permisos), se cancela: nunca se borra un original sin copia.
 		if ( $this->ajustes->get( 'respaldo' ) && ! $this->respaldos->guardar( $id, $archivo ) ) {
 			Archivos::borrar( $webp );
-			Archivos::borrar( (string) preg_replace( '/\.(jpe?g|png)$/i', '.avif', $archivo ) );
+			Archivos::borrar( $avif );
 			return $this->fallo( $id, new \WP_Error( 'hupci_webp_respaldo', __( 'No se pudo guardar la copia del original, así que la imagen no se convirtió. Revisa el espacio y los permisos de la carpeta de subidas.', 'hup-carga-imagenes-ecommerce' ), array( 'status' => 500 ) ) );
 		}
 
-		// El original completo de una subida «-scaled» también pasa a WebP.
-		$extra              = $this->archivos_extra( $id, $archivo );
-		$original_convertido = '';
+		// El original completo de una subida «-scaled» también pasa a WebP, con
+		// su propio respaldo. Si ese respaldo falla, se deja como estaba.
+		$completo = '';
 		if ( '' !== $extra['original'] && is_file( $extra['original'] ) ) {
-			$destino = (string) preg_replace( '/\.(jpe?g|png)$/i', '.webp', $extra['original'] );
-			$hecho   = $this->codificar_mejor( $extra['original'], $destino, $calidad );
-			if ( ! is_wp_error( $hecho ) ) {
-				$original_convertido = wp_basename( $hecho );
+			$completo = $extra['original'];
+			$copiado  = ! $this->ajustes->get( 'respaldo' ) || $this->respaldos->guardar_completo( $id, $extra['original'] );
+			$hecho    = $copiado ? $this->codificar_mejor( $extra['original'], self::destino_libre( $extra['original'], 'webp' ), $calidad ) : '';
+			if ( is_string( $hecho ) && '' !== $hecho ) {
+				$completo = $hecho;
 				Archivos::borrar( $extra['original'] );
 			}
 		}
 
 		Archivos::borrar( $archivo );
-		foreach ( $extra['sizes'] as $tamano ) {
+		foreach ( array_unique( $extra['sizes'] ) as $tamano ) {
 			if ( $tamano !== $webp ) {
 				Archivos::borrar( $tamano );
 			}
@@ -401,25 +400,17 @@ final class Convertidor {
 
 		$meta = wp_generate_attachment_metadata( $id, $webp );
 		if ( is_array( $meta ) ) {
-			if ( '' !== $original_convertido ) {
-				$meta['original_image'] = $original_convertido;
+			if ( '' !== $completo ) {
+				$meta['original_image'] = wp_basename( $completo );
 			}
 			wp_update_attachment_metadata( $id, $meta );
 		}
 
 		// Todo lo que apuntaba a los archivos viejos pasa a los nuevos.
-		$pares = array( _wp_relative_upload_path( $archivo ) => _wp_relative_upload_path( $webp ) );
-		foreach ( $extra['sizes'] as $tamano ) {
-			$viejo = _wp_relative_upload_path( $tamano );
-			$pares[ $viejo ] = (string) preg_replace( '/\.(jpe?g|png)$/i', '.webp', $viejo );
-		}
-		if ( '' !== $original_convertido ) {
-			$viejo           = _wp_relative_upload_path( $extra['original'] );
-			$pares[ $viejo ] = dirname( $viejo ) . '/' . $original_convertido;
-		}
+		$pares = self::pares( $archivo, $extra, $webp, is_array( $meta ) ? $meta : array(), $completo );
 		$reescritas = $this->referencias->reescribir( $pares );
 
-		$despues = $this->ocupado( $id, $webp );
+		$despues = $this->ocupado( $webp, self::archivos_extra( $id, $webp ) );
 		$ahorro  = (int) round( ( $antes - $despues ) / 1024 );
 		$this->ajustes->sumar_ahorro( $ahorro );
 		delete_post_meta( $id, self::META_OMITIDA );
@@ -433,7 +424,7 @@ final class Convertidor {
 			'original'   => $kb_original,
 			'webp'       => $kb_webp,
 			'ahorro'     => $ahorro,
-			'avif'       => $avif,
+			'avif'       => '' !== $avif,
 			'reescritas' => $reescritas,
 		);
 
@@ -448,37 +439,94 @@ final class Convertidor {
 		return $resultado;
 	}
 
+	public static function mensaje_omitida( int $kb_original, int $kb_webp ): string {
+		return sprintf(
+			/* translators: 1: KB del original, 2: KB que pesaría el WebP. */
+			__( 'Se conserva el original: el WebP pesaría más (%1$d KB → %2$d KB).', 'hup-carga-imagenes-ecommerce' ),
+			$kb_original,
+			$kb_webp
+		);
+	}
+
 	/**
-	 * Archivos del adjunto además del principal: miniaturas y el original
-	 * completo de una subida «-scaled». Se leen ANTES de regenerar los metadatos.
-	 *
-	 * @return array{sizes:string[],original:string}
+	 * Ruta con otra extensión que no pise un archivo existente: si ya hay un
+	 * «foto.webp» de otra imagen, devuelve «foto-1.webp».
 	 */
-	private function archivos_extra( int $id, string $principal ): array {
+	public static function destino_libre( string $archivo, string $extension ): string {
+		$destino = (string) preg_replace( '/\.[^.\/]+$/', '.' . $extension, $archivo );
+		if ( ! file_exists( $destino ) ) {
+			return $destino;
+		}
+		$dir = dirname( $destino );
+
+		return trailingslashit( $dir ) . wp_unique_filename( $dir, wp_basename( $destino ) );
+	}
+
+	/**
+	 * Pares «ruta vieja → ruta nueva» (relativas a uploads) de un adjunto que
+	 * cambió de archivo. Las miniaturas se emparejan por nombre de tamaño con
+	 * los metadatos nuevos; un tamaño que ya no existe apunta a la imagen
+	 * principal, para que ninguna referencia quede rota.
+	 *
+	 * @param array{sizes:array<string,string>,original:string} $antes Archivos previos (absolutos).
+	 * @param array                                             $meta  Metadatos nuevos.
+	 * @return array<string,string>
+	 */
+	public static function pares( string $principal, array $antes, string $nuevo, array $meta, string $completo = '' ): array {
+		$nuevo_rel = _wp_relative_upload_path( $nuevo );
+		$pares     = array( _wp_relative_upload_path( $principal ) => $nuevo_rel );
+		$nuevos    = (array) ( $meta['sizes'] ?? array() );
+		foreach ( $antes['sizes'] as $tamano => $ruta ) {
+			$viejo = _wp_relative_upload_path( $ruta );
+			if ( isset( $pares[ $viejo ] ) ) {
+				continue;
+			}
+			$pares[ $viejo ] = ! empty( $nuevos[ $tamano ]['file'] )
+				? Referencias::junto( $nuevo_rel, (string) $nuevos[ $tamano ]['file'] )
+				: $nuevo_rel;
+		}
+		if ( '' !== $antes['original'] && '' !== $completo && $completo !== $antes['original'] ) {
+			$pares[ _wp_relative_upload_path( $antes['original'] ) ] = _wp_relative_upload_path( $completo );
+		}
+
+		return array_filter( $pares, static fn( string $nueva, string $vieja ): bool => $nueva !== $vieja, ARRAY_FILTER_USE_BOTH );
+	}
+
+	/**
+	 * Archivos del adjunto además del principal: miniaturas (por nombre de
+	 * tamaño) y el original completo de una subida «-scaled». Se leen ANTES de
+	 * regenerar los metadatos.
+	 *
+	 * @return array{sizes:array<string,string>,original:string}
+	 */
+	public static function archivos_extra( int $id, string $principal ): array {
 		$meta = wp_get_attachment_metadata( $id );
 		if ( ! is_array( $meta ) ) {
 			return array( 'sizes' => array(), 'original' => '' );
 		}
 		$dir   = trailingslashit( dirname( $principal ) );
 		$sizes = array();
-		foreach ( (array) ( $meta['sizes'] ?? array() ) as $size ) {
+		foreach ( (array) ( $meta['sizes'] ?? array() ) as $tamano => $size ) {
 			if ( ! empty( $size['file'] ) ) {
-				$sizes[] = $dir . $size['file'];
+				$sizes[ (string) $tamano ] = $dir . $size['file'];
 			}
 		}
 		$original = ! empty( $meta['original_image'] ) ? $dir . $meta['original_image'] : '';
 
 		return array(
-			'sizes'    => array_values( array_unique( $sizes ) ),
+			'sizes'    => $sizes,
 			'original' => $original === $principal ? '' : $original,
 		);
 	}
 
-	/** Bytes que ocupa el adjunto: principal, miniaturas y original completo. */
-	private function ocupado( int $id, string $principal ): int {
-		$extra = $this->archivos_extra( $id, $principal );
+	/**
+	 * Bytes que ocupa el adjunto: principal, miniaturas y original completo.
+	 *
+	 * @param array{sizes:array<string,string>,original:string} $extra
+	 */
+	private function ocupado( string $principal, array $extra ): int {
 		$total = Archivos::bytes( $principal ) + Archivos::bytes( $extra['original'] );
-		foreach ( $extra['sizes'] as $tamano ) {
+		foreach ( array_unique( $extra['sizes'] ) as $tamano ) {
 			$total += Archivos::bytes( $tamano );
 		}
 

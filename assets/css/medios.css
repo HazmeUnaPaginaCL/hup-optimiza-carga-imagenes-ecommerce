@@ -1,0 +1,27 @@
+/* Biblioteca de medios: etiqueta de formato y estado del botón WebP. */
+.attachment .thumbnail .hupci-formato {
+	position: absolute;
+	top: 6px;
+	left: 6px;
+	z-index: 2;
+	padding: 1px 6px;
+	border-radius: 3px;
+	background: rgba(29, 35, 39, 0.78);
+	color: #fff;
+	font-size: 10px;
+	font-weight: 600;
+	line-height: 1.6;
+	letter-spacing: 0.02em;
+	pointer-events: none;
+}
+
+.attachment .thumbnail .hupci-formato--webp,
+.attachment .thumbnail .hupci-formato--avif {
+	background: rgba(0, 124, 66, 0.88);
+}
+
+.hupci-webp-estado {
+	display: inline-block;
+	margin-left: 6px;
+	vertical-align: middle;
+}
