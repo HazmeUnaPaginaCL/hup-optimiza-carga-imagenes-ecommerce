@@ -21,6 +21,7 @@ final class Plugin {
 	private Catalog $catalog;
 	private Placeholders $placeholders;
 	private Optimizacion\Modulo $optimizacion;
+	private Rest\Placeholders $rest_placeholders;
 
 	public static function instance(): Plugin {
 		return self::$instance ??= new self();
@@ -33,7 +34,7 @@ final class Plugin {
 		$this->optimizacion = new Optimizacion\Modulo();
 
 		new Rest\Assignments( $this, $this->catalog );
-		new Rest\Placeholders( $this->catalog, $this->placeholders, $this->images );
+		$this->rest_placeholders = new Rest\Placeholders( $this->catalog, $this->placeholders, $this->images );
 		new Rest\Optimizacion( $this->optimizacion );
 		new Rest\Biblioteca( $this->optimizacion );
 		new Storefront( $this->placeholders );
@@ -98,13 +99,35 @@ final class Plugin {
 		return $this->catalog->get_item( $post ) ?? $this->target_unavailable();
 	}
 
+	/**
+	 * Qué imagen ve el cliente para un producto según los ajustes guardados.
+	 *
+	 * Lo mismo que la ruta `hupci/v1/placeholders/preview` sin borrador, con sus
+	 * permisos y errores. Pasa por el filtro `hupci_imagen_por_defecto` en cada
+	 * llamada (no guarda el resultado).
+	 *
+	 * @return array{id:int,title:string,mode:string,image_url:string,label:string}|\WP_Error
+	 *         `mode` es `own`, `default` o `native`.
+	 */
+	public function vista_previa_por_defecto( int $product_id ): array|\WP_Error {
+		if ( ! current_user_can( self::CAPABILITY ) ) {
+			return $this->forbidden();
+		}
+
+		return $this->rest_placeholders->vista_previa( $product_id );
+	}
+
+	private function forbidden(): \WP_Error {
+		return new \WP_Error(
+			'hupci_forbidden',
+			__( 'Tu cuenta no puede gestionar las imágenes de los productos.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			array( 'status' => 403 )
+		);
+	}
+
 	private function editable_post( int $product_id ): \WP_Post|\WP_Error {
 		if ( ! current_user_can( self::CAPABILITY ) ) {
-			return new \WP_Error(
-				'hupci_forbidden',
-				__( 'Tu cuenta no puede gestionar las imágenes de los productos.', 'hup-optimiza-carga-imagenes-ecommerce' ),
-				array( 'status' => 403 )
-			);
+			return $this->forbidden();
 		}
 
 		return $this->catalog->get_editable_post( $product_id )

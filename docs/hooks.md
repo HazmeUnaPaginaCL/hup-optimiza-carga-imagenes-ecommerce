@@ -30,6 +30,7 @@ y [`examples/hupci-addon-ejemplo.js`](examples/hupci-addon-ejemplo.js).
 | `hupci_webp_reescribir_referencias` | filtro PHP | Omitir la actualización de URLs de una conversión |
 | `hupci_webp_omitir_subida` | filtro PHP | Dejar una subida sin convertir (conversión al subir) |
 | `hupci()->asignar_imagen()` / `deshacer()` | API PHP | Asignar y deshacer desde las rutas REST del addon |
+| `hupci()->vista_previa_por_defecto()` | API PHP | Qué imagen ve el cliente para un producto (propia, por defecto o marcador) |
 | `hupci()->optimizacion()` | API PHP | Convertir, revertir y leer respaldos y ajustes WebP |
 
 ---
@@ -243,7 +244,33 @@ add_filter( 'hupci_imagen_por_defecto', function ( ?array $resultado, WC_Product
   el addon debe guardar en memoria lo que reutilice (términos, ancestros).
 - La vista previa de la sección «Imagen por defecto» usa las reglas
   **guardadas** del addon. Una vista previa de reglas sin guardar va en la
-  sección y la ruta REST del addon.
+  sección y la ruta REST del addon, con `hupci()->vista_previa_por_defecto()`
+  (abajo).
+
+### `hupci()->vista_previa_por_defecto()` (API PHP)
+
+Devuelve lo mismo que `GET hupci/v1/placeholders/preview` sin borrador, para
+que la ruta REST del addon muestre la vista previa de sus reglas sin guardar:
+
+```php
+$vista = hupci()->vista_previa_por_defecto( $product_id );
+// array(
+//   'id'        => …,
+//   'title'     => …,
+//   'mode'      => 'own' | 'default' | 'native',
+//   'image_url' => miniatura ('' si la foto propia no es legible para el usuario),
+//   'label'     => 'Imagen propia' | etiqueta de la regla o 'Imagen global' | 'Marcador de WooCommerce',
+// ) o WP_Error
+```
+
+- Usa los ajustes **guardados** del gratuito (interruptor e imagen global) y
+  pasa por `hupci_imagen_por_defecto` en **cada** llamada, sin guardar el
+  resultado: el addon puede cambiar sus reglas en memoria (un borrador) justo
+  antes de llamarla y volver a dejarlas después.
+- Con el interruptor apagado no consulta el filtro y devuelve `native`.
+- Mismos permisos y errores que la ruta: `hupci_forbidden` (403) sin
+  `manage_woocommerce`, `hupci_placeholder_invalid_product` (404) si el producto
+  no existe o el usuario no puede editarlo.
 
 ## API PHP: asignar y deshacer
 

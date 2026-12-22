@@ -130,7 +130,22 @@ final class Placeholders {
 	}
 
 	public function preview( \WP_REST_Request $request ): array|\WP_Error {
-		$post    = $this->content->get_editable_post( (int) $request['id'] );
+		$settings = $request['settings'];
+
+		return $this->vista_previa( (int) $request['id'], is_array( $settings ) ? $settings : null );
+	}
+
+	/**
+	 * Qué imagen ve el cliente para un producto: la propia, la por defecto o el
+	 * marcador de WooCommerce. Con `$settings` usa ese borrador en vez de la opción
+	 * guardada. Pasa por el filtro `hupci_imagen_por_defecto` en cada llamada.
+	 *
+	 * La usan la ruta `/placeholders/preview` y `hupci()->vista_previa_por_defecto()`.
+	 *
+	 * @return array{id:int,title:string,mode:string,image_url:string,label:string}|\WP_Error
+	 */
+	public function vista_previa( int $product_id, ?array $settings = null ): array|\WP_Error {
+		$post    = $this->content->get_editable_post( $product_id );
 		$product = $post ? wc_get_product( $post->ID ) : null;
 		if ( ! $product instanceof \WC_Product ) {
 			return new \WP_Error(
@@ -155,10 +170,9 @@ final class Placeholders {
 			);
 		}
 
-		$settings = $request['settings'];
 		$override = $this->placeholders->resolve_pending(
 			$product,
-			is_array( $settings ) ? $this->placeholders->normalize( $settings ) : null
+			null === $settings ? null : $this->placeholders->normalize( $settings )
 		);
 		if ( $override ) {
 			return $response + array(
