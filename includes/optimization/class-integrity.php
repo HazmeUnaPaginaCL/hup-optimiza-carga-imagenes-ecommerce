@@ -10,11 +10,11 @@
  * @package HUP\CargaImagenes
  */
 
-namespace HUP\CargaImagenes\Optimizacion;
+namespace HUP\CargaImagenes\Optimization;
 
 defined( 'ABSPATH' ) || exit;
 
-final class Integridad {
+final class Integrity {
 
 	public const ETAPAS = array( 'adjuntos', 'contenido', 'meta', 'otros' );
 
@@ -24,12 +24,12 @@ final class Integridad {
 	/** Orden en que se busca un archivo equivalente para una referencia rota. */
 	private const HERMANOS = array( 'webp', 'jpg', 'jpeg', 'png' );
 
-	private Miniaturas $miniaturas;
-	private Respaldos $respaldos;
-	private Referencias $referencias;
-	private Historial $historial;
+	private Thumbnails $miniaturas;
+	private Backups $respaldos;
+	private References $referencias;
+	private History $historial;
 
-	public function __construct( Miniaturas $miniaturas, Respaldos $respaldos, Referencias $referencias, Historial $historial ) {
+	public function __construct( Thumbnails $miniaturas, Backups $respaldos, References $referencias, History $historial ) {
 		$this->miniaturas  = $miniaturas;
 		$this->respaldos   = $respaldos;
 		$this->referencias = $referencias;
@@ -328,9 +328,9 @@ final class Integridad {
 		}
 
 		$resultado = match ( $tipo ) {
-			'formato'                     => Convertidor::con_candado( $id, static fn() => self::corregir_formato( $id ) ),
+			'formato'                     => Converter::con_candado( $id, static fn() => self::corregir_formato( $id ) ),
 			'sin_datos', 'faltan_tamanos' => $this->miniaturas->regenerar( $id ),
-			'sin_archivo'                 => Convertidor::con_candado( $id, fn() => $this->respaldos->revertir( $id ) ),
+			'sin_archivo'                 => Converter::con_candado( $id, fn() => $this->respaldos->revertir( $id ) ),
 			default                       => new \WP_Error( 'hupci_tipo', __( 'Tipo de problema desconocido.', 'hup-optimiza-carga-imagenes-ecommerce' ), array( 'status' => 400 ) ),
 		};
 		if ( is_wp_error( $resultado ) ) {
@@ -348,7 +348,7 @@ final class Integridad {
 			default       => __( 'Miniaturas creadas de nuevo.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 		};
 		$this->historial->anotar( $id, 'reparar', 'ok', $mensaje );
-		Inventario::olvidar();
+		Inventory::olvidar();
 
 		return array( 'mensaje' => $mensaje );
 	}

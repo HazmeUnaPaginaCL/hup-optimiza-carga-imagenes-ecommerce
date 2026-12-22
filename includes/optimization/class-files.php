@@ -9,11 +9,11 @@
  * @package HUP\CargaImagenes
  */
 
-namespace HUP\CargaImagenes\Optimizacion;
+namespace HUP\CargaImagenes\Optimization;
 
 defined( 'ABSPATH' ) || exit;
 
-final class Archivos {
+final class Files {
 
 	private static ?\WP_Filesystem_Direct $fs = null;
 

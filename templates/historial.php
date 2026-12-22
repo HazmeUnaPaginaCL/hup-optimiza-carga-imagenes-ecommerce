@@ -39,7 +39,7 @@ defined( 'ABSPATH' ) || exit;
 		</div>
 		<div class="hup-card__foot" data-hupci-hist-pie hidden>
 			<button class="hup-btn hup-btn--secondary" type="button" data-hupci-hist-mas hidden><?php esc_html_e( 'Ver más', 'hup-optimiza-carga-imagenes-ecommerce' ); ?></button>
-			<a class="hup-btn hup-btn--secondary" href="<?php echo esc_url( \HUP\CargaImagenes\Optimizacion\Historial::url_csv() ); ?>"><span class="dashicons dashicons-download" aria-hidden="true"></span><?php esc_html_e( 'Descargar CSV', 'hup-optimiza-carga-imagenes-ecommerce' ); ?></a>
+			<a class="hup-btn hup-btn--secondary" href="<?php echo esc_url( \HUP\CargaImagenes\Optimization\History::url_csv() ); ?>"><span class="dashicons dashicons-download" aria-hidden="true"></span><?php esc_html_e( 'Descargar CSV', 'hup-optimiza-carga-imagenes-ecommerce' ); ?></a>
 		</div>
 	</section>
 

@@ -10,16 +10,16 @@
  * @package HUP\CargaImagenes
  */
 
-namespace HUP\CargaImagenes\Optimizacion;
+namespace HUP\CargaImagenes\Optimization;
 
 defined( 'ABSPATH' ) || exit;
 
-final class Calidad {
+final class Quality {
 
-	private Ajustes $ajustes;
+	private Settings $ajustes;
 	private ?int $forzada = null;
 
-	public function __construct( Ajustes $ajustes ) {
+	public function __construct( Settings $ajustes ) {
 		$this->ajustes = $ajustes;
 		add_filter( 'wp_editor_set_quality', array( $this, 'filtrar' ), 10, 2 );
 		add_filter( 'jpeg_quality', array( $this, 'filtrar_jpeg' ) );

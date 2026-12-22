@@ -10,17 +10,17 @@
  * @package HUP\CargaImagenes
  */
 
-namespace HUP\CargaImagenes\Optimizacion;
+namespace HUP\CargaImagenes\Optimization;
 
 defined( 'ABSPATH' ) || exit;
 
-final class VistaPrevia {
+final class Preview {
 
 	public const CARPETA = 'hupci-vista-previa';
 
-	private Convertidor $convertidor;
+	private Converter $convertidor;
 
-	public function __construct( Convertidor $convertidor ) {
+	public function __construct( Converter $convertidor ) {
 		$this->convertidor = $convertidor;
 	}
 
@@ -37,7 +37,7 @@ final class VistaPrevia {
 			$muestra = get_posts(
 				array(
 					'post_type'              => 'attachment',
-					'post_mime_type'         => Convertidor::MIMES,
+					'post_mime_type'         => Converter::MIMES,
 					'posts_per_page'         => 1,
 					'fields'                 => 'ids',
 					'no_found_rows'          => true,
@@ -52,14 +52,14 @@ final class VistaPrevia {
 		}
 
 		$archivo = (string) get_attached_file( $id );
-		if ( '' === $archivo || ! is_file( $archivo ) || ! in_array( Convertidor::tipo( $archivo ), array( IMAGETYPE_JPEG, IMAGETYPE_PNG ), true ) ) {
+		if ( '' === $archivo || ! is_file( $archivo ) || ! in_array( Converter::tipo( $archivo ), array( IMAGETYPE_JPEG, IMAGETYPE_PNG ), true ) ) {
 			return new \WP_Error( 'hupci_webp_formato', __( 'Elige una imagen JPG o PNG que siga en la biblioteca.', 'hup-optimiza-carga-imagenes-ecommerce' ), array( 'status' => 415 ) );
 		}
-		$memoria = Convertidor::revisar_memoria( $archivo );
+		$memoria = Converter::revisar_memoria( $archivo );
 		if ( is_wp_error( $memoria ) ) {
 			return $memoria;
 		}
-		if ( ! Archivos::carpeta( self::dir() ) ) {
+		if ( ! Files::carpeta( self::dir() ) ) {
 			return new \WP_Error( 'hupci_webp_carpeta', __( 'No se pudo crear la carpeta de la vista previa.', 'hup-optimiza-carga-imagenes-ecommerce' ), array( 'status' => 500 ) );
 		}
 
@@ -68,8 +68,8 @@ final class VistaPrevia {
 			return $salida;
 		}
 
-		$kb_original = (int) round( Archivos::bytes( $archivo ) / 1024 );
-		$kb_webp     = (int) round( Archivos::bytes( $salida ) / 1024 );
+		$kb_original = (int) round( Files::bytes( $archivo ) / 1024 );
+		$kb_webp     = (int) round( Files::bytes( $salida ) / 1024 );
 
 		return array(
 			'id'         => $id,
@@ -88,8 +88,8 @@ final class VistaPrevia {
 
 	public function limpiar( int $antiguedad = DAY_IN_SECONDS ): int {
 		$borrados = 0;
-		foreach ( Archivos::buscar( self::dir() . '/*.webp' ) as $archivo ) {
-			if ( ( time() - (int) filemtime( $archivo ) ) > $antiguedad && Archivos::borrar( $archivo ) ) {
+		foreach ( Files::buscar( self::dir() . '/*.webp' ) as $archivo ) {
+			if ( ( time() - (int) filemtime( $archivo ) ) > $antiguedad && Files::borrar( $archivo ) ) {
 				++$borrados;
 			}
 		}

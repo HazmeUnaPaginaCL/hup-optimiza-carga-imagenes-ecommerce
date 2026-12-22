@@ -5,11 +5,11 @@
  * @package HUP\CargaImagenes
  */
 
-namespace HUP\CargaImagenes\Optimizacion;
+namespace HUP\CargaImagenes\Optimization;
 
 defined( 'ABSPATH' ) || exit;
 
-final class Ajustes {
+final class Settings {
 
 	public const OPTION = 'hupci_webp';
 

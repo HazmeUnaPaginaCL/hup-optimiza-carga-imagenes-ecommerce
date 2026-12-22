@@ -13,17 +13,17 @@
  * @package HUP\CargaImagenes
  */
 
-namespace HUP\CargaImagenes\Optimizacion;
+namespace HUP\CargaImagenes\Optimization;
 
 defined( 'ABSPATH' ) || exit;
 
-final class Subida {
+final class Upload {
 
-	private Ajustes $ajustes;
-	private Calidad $calidad;
-	private Exclusiones $exclusiones;
-	private Respaldos $respaldos;
-	private Convertidor $convertidor;
+	private Settings $ajustes;
+	private Quality $calidad;
+	private Exclusions $exclusiones;
+	private Backups $respaldos;
+	private Converter $convertidor;
 
 	/** @var array<string,array{original:string,kb_original:int,kb_webp:int,webp:string}> Convertidas en esta petición, por ruta del WebP. */
 	private array $convertidas = array();
@@ -31,7 +31,7 @@ final class Subida {
 	/** @var array<string,string> Se probaron y el WebP pesaba más: ruta => mensaje. */
 	private array $omitidas = array();
 
-	public function __construct( Ajustes $ajustes, Calidad $calidad, Exclusiones $exclusiones, Respaldos $respaldos, Convertidor $convertidor ) {
+	public function __construct( Settings $ajustes, Quality $calidad, Exclusions $exclusiones, Backups $respaldos, Converter $convertidor ) {
 		$this->ajustes     = $ajustes;
 		$this->calidad     = $calidad;
 		$this->exclusiones = $exclusiones;
@@ -51,12 +51,12 @@ final class Subida {
 		if ( ! is_array( $upload ) || ! empty( $upload['error'] ) || empty( $upload['file'] ) || empty( $upload['url'] ) ) {
 			return $upload;
 		}
-		if ( ! $this->ajustes->get( 'auto' ) || Convertidor::conflicto() ) {
+		if ( ! $this->ajustes->get( 'auto' ) || Converter::conflicto() ) {
 			return $upload;
 		}
 
 		$archivo = (string) $upload['file'];
-		if ( ! is_file( $archivo ) || ! in_array( Convertidor::tipo( $archivo ), array( IMAGETYPE_JPEG, IMAGETYPE_PNG ), true ) ) {
+		if ( ! is_file( $archivo ) || ! in_array( Converter::tipo( $archivo ), array( IMAGETYPE_JPEG, IMAGETYPE_PNG ), true ) ) {
 			return $upload;
 		}
 
@@ -77,35 +77,35 @@ final class Subida {
 		}
 
 		// Una imagen enorme tumbaba la petición entera; mejor subirla sin convertir.
-		if ( is_wp_error( Convertidor::revisar_memoria( $archivo ) ) ) {
+		if ( is_wp_error( Converter::revisar_memoria( $archivo ) ) ) {
 			return $upload;
 		}
 
-		$webp = $this->convertidor->codificar_mejor( $archivo, Convertidor::destino_libre( $archivo, 'webp' ), $this->calidad->salida() );
+		$webp = $this->convertidor->codificar_mejor( $archivo, Converter::destino_libre( $archivo, 'webp' ), $this->calidad->salida() );
 		if ( is_wp_error( $webp ) ) {
 			return $upload;
 		}
 
-		$bytes_original = Archivos::bytes( $archivo );
-		$bytes_webp     = Archivos::bytes( $webp );
+		$bytes_original = Files::bytes( $archivo );
+		$bytes_webp     = Files::bytes( $webp );
 		if ( $this->ajustes->get( 'saltar_mas_pesado' ) && $bytes_webp >= $bytes_original ) {
-			Archivos::borrar( $webp );
-			$this->omitidas[ wp_normalize_path( $archivo ) ] = Convertidor::mensaje_omitida( (int) round( $bytes_original / 1024 ), (int) round( $bytes_webp / 1024 ) );
+			Files::borrar( $webp );
+			$this->omitidas[ wp_normalize_path( $archivo ) ] = Converter::mensaje_omitida( (int) round( $bytes_original / 1024 ), (int) round( $bytes_webp / 1024 ) );
 			return $upload;
 		}
 
 		// Sin copia no se borra el original: la subida sigue en JPG o PNG.
 		if ( $this->ajustes->get( 'respaldo' ) && ! $this->respaldos->guardar_pendiente( $archivo, $webp ) ) {
-			Archivos::borrar( $webp );
+			Files::borrar( $webp );
 			return $upload;
 		}
 
-		if ( $this->ajustes->get( 'avif' ) && Convertidor::soporta( 'image/avif' ) ) {
-			$this->convertidor->codificar( $archivo, Convertidor::destino_libre( $archivo, 'avif' ), $this->calidad->salida(), 'image/avif' );
+		if ( $this->ajustes->get( 'avif' ) && Converter::soporta( 'image/avif' ) ) {
+			$this->convertidor->codificar( $archivo, Converter::destino_libre( $archivo, 'avif' ), $this->calidad->salida(), 'image/avif' );
 		}
 
-		Archivos::borrar( $archivo );
-		Convertidor::olvidar_pendientes();
+		Files::borrar( $archivo );
+		Converter::olvidar_pendientes();
 
 		$this->convertidas[ wp_normalize_path( $webp ) ] = array(
 			'original'    => wp_basename( $archivo ),
@@ -127,9 +127,9 @@ final class Subida {
 		$archivo = wp_normalize_path( (string) get_attached_file( $id ) );
 
 		if ( isset( $this->omitidas[ $archivo ] ) ) {
-			update_post_meta( $id, Convertidor::META_OMITIDA, time() );
-			Convertidor::olvidar_pendientes();
-			/** Documentada en Convertidor::convertir(). */
+			update_post_meta( $id, Converter::META_OMITIDA, time() );
+			Converter::olvidar_pendientes();
+			/** Documentada en Converter::convertir(). */
 			do_action( 'hupci_webp_omitida', $id, $this->omitidas[ $archivo ] );
 			unset( $this->omitidas[ $archivo ] );
 			return;
@@ -145,7 +145,7 @@ final class Subida {
 		$ahorro = max( 0, $datos['kb_original'] - $datos['kb_webp'] );
 		$this->ajustes->sumar_ahorro( $id, $ahorro );
 
-		/** Documentada en Convertidor::convertir(). */
+		/** Documentada en Converter::convertir(). */
 		do_action(
 			'hupci_webp_convertida',
 			$id,

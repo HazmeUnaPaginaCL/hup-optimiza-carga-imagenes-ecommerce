@@ -13,17 +13,17 @@
 
 namespace HUP\CargaImagenes\Rest;
 
-use HUP\CargaImagenes\Optimizacion\Miniaturas;
-use HUP\CargaImagenes\Optimizacion\Modulo;
+use HUP\CargaImagenes\Optimization\Thumbnails;
+use HUP\CargaImagenes\Optimization\Module;
 use HUP\CargaImagenes\Plugin;
 
 defined( 'ABSPATH' ) || exit;
 
-final class Biblioteca {
+final class Library {
 
-	private Modulo $modulo;
+	private Module $modulo;
 
-	public function __construct( Modulo $modulo ) {
+	public function __construct( Module $modulo ) {
 		$this->modulo = $modulo;
 		add_action( 'rest_api_init', array( $this, 'register_routes' ) );
 	}
@@ -118,7 +118,7 @@ final class Biblioteca {
 				array(
 					'etapa'      => array(
 						'type'    => 'string',
-						'enum'    => \HUP\CargaImagenes\Optimizacion\Integridad::ETAPAS,
+						'enum'    => \HUP\CargaImagenes\Optimization\Integrity::ETAPAS,
 						'default' => 'adjuntos',
 					),
 					'despues_de' => $cursor,
@@ -243,7 +243,7 @@ final class Biblioteca {
 	}
 
 	public function carpetas(): array {
-		return Miniaturas::carpetas();
+		return Thumbnails::carpetas();
 	}
 
 	public function huerfanas( \WP_REST_Request $request ): array|\WP_Error {

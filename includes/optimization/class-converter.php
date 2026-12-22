@@ -10,11 +10,11 @@
  * @package HUP\CargaImagenes
  */
 
-namespace HUP\CargaImagenes\Optimizacion;
+namespace HUP\CargaImagenes\Optimization;
 
 defined( 'ABSPATH' ) || exit;
 
-final class Convertidor {
+final class Converter {
 
 	/** La conversión se probó y el WebP pesaba más: se conserva el original. */
 	public const META_OMITIDA = '_hupci_webp_omitida';
@@ -23,13 +23,13 @@ final class Convertidor {
 
 	private const PENDIENTES = 'hupci_webp_pendientes';
 
-	private Ajustes $ajustes;
-	private Calidad $calidad;
-	private Exclusiones $exclusiones;
-	private Respaldos $respaldos;
-	private Referencias $referencias;
+	private Settings $ajustes;
+	private Quality $calidad;
+	private Exclusions $exclusiones;
+	private Backups $respaldos;
+	private References $referencias;
 
-	public function __construct( Ajustes $ajustes, Calidad $calidad, Exclusiones $exclusiones, Respaldos $respaldos, Referencias $referencias ) {
+	public function __construct( Settings $ajustes, Quality $calidad, Exclusions $exclusiones, Backups $respaldos, References $referencias ) {
 		$this->ajustes     = $ajustes;
 		$this->calidad     = $calidad;
 		$this->exclusiones = $exclusiones;
@@ -81,7 +81,7 @@ final class Convertidor {
 				AND m.meta_id IS NULL AND x.meta_id IS NULL AND p.ID < %d
 				ORDER BY p.ID DESC LIMIT %d",
 				self::META_OMITIDA,
-				Exclusiones::META,
+				Exclusions::META,
 				self::MIMES[0],
 				self::MIMES[1],
 				$antes_de > 0 ? $antes_de : PHP_INT_MAX,
@@ -226,10 +226,10 @@ final class Convertidor {
 		$ok        = imagewebp( $imagen, $candidato, IMG_WEBP_LOSSLESS );
 		imagedestroy( $imagen );
 
-		if ( $ok && Archivos::bytes( $candidato ) > 0 && Archivos::bytes( $candidato ) < Archivos::bytes( $con_perdida ) ) {
-			Archivos::mover( $candidato, $con_perdida );
+		if ( $ok && Files::bytes( $candidato ) > 0 && Files::bytes( $candidato ) < Files::bytes( $con_perdida ) ) {
+			Files::mover( $candidato, $con_perdida );
 		} else {
-			Archivos::borrar( $candidato );
+			Files::borrar( $candidato );
 		}
 
 		return $con_perdida;
@@ -332,12 +332,12 @@ final class Convertidor {
 		}
 		$webp = $escrito;
 
-		$kb_original = (int) round( Archivos::bytes( $archivo ) / 1024 );
-		$kb_webp     = (int) round( Archivos::bytes( $webp ) / 1024 );
+		$kb_original = (int) round( Files::bytes( $archivo ) / 1024 );
+		$kb_webp     = (int) round( Files::bytes( $webp ) / 1024 );
 
 		// Algunos JPG ya muy comprimidos salen más pesados en WebP.
-		if ( $this->ajustes->get( 'saltar_mas_pesado' ) && Archivos::bytes( $webp ) >= Archivos::bytes( $archivo ) ) {
-			Archivos::borrar( $webp );
+		if ( $this->ajustes->get( 'saltar_mas_pesado' ) && Files::bytes( $webp ) >= Files::bytes( $archivo ) ) {
+			Files::borrar( $webp );
 			update_post_meta( $id, self::META_OMITIDA, time() );
 			self::olvidar_pendientes();
 			$mensaje = self::mensaje_omitida( $kb_original, $kb_webp );
@@ -370,8 +370,8 @@ final class Convertidor {
 		// Respaldo ANTES de borrar nada. Si está activado y no se puede guardar
 		// (disco lleno, permisos), se cancela: nunca se borra un original sin copia.
 		if ( $this->ajustes->get( 'respaldo' ) && ! $this->respaldos->guardar( $id, $archivo ) ) {
-			Archivos::borrar( $webp );
-			Archivos::borrar( $avif );
+			Files::borrar( $webp );
+			Files::borrar( $avif );
 			return $this->fallo( $id, new \WP_Error( 'hupci_webp_respaldo', __( 'No se pudo guardar la copia del original, así que la imagen no se convirtió. Revisa el espacio y los permisos de la carpeta de subidas.', 'hup-optimiza-carga-imagenes-ecommerce' ), array( 'status' => 500 ) ) );
 		}
 
@@ -384,14 +384,14 @@ final class Convertidor {
 			$hecho    = $copiado ? $this->codificar_mejor( $extra['original'], self::destino_libre( $extra['original'], 'webp' ), $calidad ) : '';
 			if ( is_string( $hecho ) && '' !== $hecho ) {
 				$completo = $hecho;
-				Archivos::borrar( $extra['original'] );
+				Files::borrar( $extra['original'] );
 			}
 		}
 
-		Archivos::borrar( $archivo );
+		Files::borrar( $archivo );
 		foreach ( array_unique( $extra['sizes'] ) as $tamano ) {
 			if ( $tamano !== $webp ) {
-				Archivos::borrar( $tamano );
+				Files::borrar( $tamano );
 			}
 		}
 
@@ -493,7 +493,7 @@ final class Convertidor {
 				continue;
 			}
 			$pares[ $viejo ] = ! empty( $nuevos[ $tamano ]['file'] )
-				? Referencias::junto( $nuevo_rel, (string) $nuevos[ $tamano ]['file'] )
+				? References::junto( $nuevo_rel, (string) $nuevos[ $tamano ]['file'] )
 				: $nuevo_rel;
 		}
 		if ( '' !== $antes['original'] && '' !== $completo && $completo !== $antes['original'] ) {
@@ -536,9 +536,9 @@ final class Convertidor {
 	 * @param array{sizes:array<string,string>,original:string} $extra
 	 */
 	private function ocupado( string $principal, array $extra ): int {
-		$total = Archivos::bytes( $principal ) + Archivos::bytes( $extra['original'] );
+		$total = Files::bytes( $principal ) + Files::bytes( $extra['original'] );
 		foreach ( array_unique( $extra['sizes'] ) as $tamano ) {
-			$total += Archivos::bytes( $tamano );
+			$total += Files::bytes( $tamano );
 		}
 
 		return $total;

@@ -12,11 +12,11 @@
  * @package HUP\CargaImagenes
  */
 
-namespace HUP\CargaImagenes\Optimizacion;
+namespace HUP\CargaImagenes\Optimization;
 
 defined( 'ABSPATH' ) || exit;
 
-final class Cola {
+final class Queue {
 
 	public const OPCION = 'hupci_webp_cola';
 	public const EVENTO = 'hupci_webp_cola_paso';
@@ -34,9 +34,9 @@ final class Cola {
 	/** Entradas del registro reciente. */
 	private const REGISTRO = 20;
 
-	private Convertidor $convertidor;
+	private Converter $convertidor;
 
-	public function __construct( Convertidor $convertidor ) {
+	public function __construct( Converter $convertidor ) {
 		$this->convertidor = $convertidor;
 		add_action( self::EVENTO, array( $this, 'paso' ) );
 	}
@@ -113,7 +113,7 @@ final class Cola {
 
 	/** @return array<string,mixed>|\WP_Error */
 	public function iniciar(): array|\WP_Error {
-		if ( Convertidor::conflicto() ) {
+		if ( Converter::conflicto() ) {
 			return new \WP_Error( 'hupci_webp_conflicto', __( 'El plugin WebP Image Converter está activo: desactívalo para convertir desde aquí.', 'hup-optimiza-carga-imagenes-ecommerce' ), array( 'status' => 409 ) );
 		}
 		$cola = $this->leer();
@@ -121,7 +121,7 @@ final class Cola {
 			return $cola;
 		}
 
-		Convertidor::olvidar_pendientes();
+		Converter::olvidar_pendientes();
 		$cola             = self::vacia();
 		$cola['total']    = $this->convertidor->contar_pendientes();
 		$cola['iniciada'] = time();
@@ -153,7 +153,7 @@ final class Cola {
 
 	/** @return array<string,mixed>|\WP_Error */
 	public function reanudar(): array|\WP_Error {
-		if ( Convertidor::conflicto() ) {
+		if ( Converter::conflicto() ) {
 			return new \WP_Error( 'hupci_webp_conflicto', __( 'El plugin WebP Image Converter está activo: desactívalo para convertir desde aquí.', 'hup-optimiza-carga-imagenes-ecommerce' ), array( 'status' => 409 ) );
 		}
 		$cola = $this->leer();
@@ -193,7 +193,7 @@ final class Cola {
 		if ( 'corriendo' !== $cola['estado'] ) {
 			return;
 		}
-		if ( Convertidor::conflicto() ) {
+		if ( Converter::conflicto() ) {
 			$cola['estado'] = 'pausada';
 			$cola['motivo'] = 'conflicto';
 			$this->guardar( $cola );
@@ -309,6 +309,6 @@ final class Cola {
 		$cola['ultimo_paso'] = time();
 		$this->guardar( $cola );
 		wp_clear_scheduled_hook( self::EVENTO );
-		Convertidor::olvidar_pendientes();
+		Converter::olvidar_pendientes();
 	}
 }

@@ -9,7 +9,7 @@ namespace HUP\CargaImagenes\Rest;
 
 use HUP\CargaImagenes\Catalog;
 use HUP\CargaImagenes\Plugin;
-use HUP\CargaImagenes\Preferencias;
+use HUP\CargaImagenes\Preferences;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -135,7 +135,7 @@ final class Assignments {
 				'args'                => array(
 					'modo_carga' => array(
 						'type' => 'string',
-						'enum' => Preferencias::MODOS,
+						'enum' => Preferences::MODOS,
 					),
 					'por_pagina' => array(
 						'type' => 'integer',
@@ -213,21 +213,21 @@ final class Assignments {
 			return new \WP_Error( 'hupci_sin_preferencias', __( 'No llegó ninguna preferencia para guardar.', 'hup-optimiza-carga-imagenes-ecommerce' ), array( 'status' => 400 ) );
 		}
 		if ( null !== $request['modo_carga'] ) {
-			$modo = Preferencias::guardar_modo_carga( $user, (string) $request['modo_carga'] );
+			$modo = Preferences::guardar_modo_carga( $user, (string) $request['modo_carga'] );
 			if ( is_wp_error( $modo ) ) {
 				return $modo;
 			}
 		}
 		if ( null !== $request['por_pagina'] ) {
-			$cantidad = Preferencias::guardar_por_pagina( $user, (int) $request['por_pagina'] );
+			$cantidad = Preferences::guardar_por_pagina( $user, (int) $request['por_pagina'] );
 			if ( is_wp_error( $cantidad ) ) {
 				return $cantidad;
 			}
 		}
 
 		return array(
-			'modo_carga' => Preferencias::modo_carga( $user ),
-			'por_pagina' => Preferencias::por_pagina( $user ),
+			'modo_carga' => Preferences::modo_carga( $user ),
+			'por_pagina' => Preferences::por_pagina( $user ),
 		);
 	}
 }

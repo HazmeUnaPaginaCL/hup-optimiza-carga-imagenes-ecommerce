@@ -430,7 +430,7 @@ add_filter( 'hupci_archivos_en_uso', function ( array $hallados, array $nombres 
 }, 10, 2 );
 ```
 
-Se dispara al final de `Referencias::mencionados()`, que protege el borrado de
+Se dispara al final de `References::mencionados()`, que protege el borrado de
 miniaturas huérfanas y de tamaños desactivados. **Solo suma protección:** los
 nombres se normalizan a minúsculas sin carpeta y un addon no puede quitar un
 archivo ya detectado por el gratuito.
@@ -465,11 +465,11 @@ el addon guarda con `historial->anotar()`. Las claves del plugin (`convertir`,
 
 | Servicio | Para qué |
 |---|---|
-| `HUP\CargaImagenes\Optimizacion\Convertidor::con_candado( $id, $tarea )` | Bloqueo MySQL por imagen (evita chocar con la cola, una regeneración o una reparación) |
-| `HUP\CargaImagenes\Optimizacion\Referencias::mencionados( $nombres )` | Comprueba si una lista de nombres aparece en contenido, meta u opciones (incluye `hupci_archivos_en_uso`) |
-| `HUP\CargaImagenes\Optimizacion\Miniaturas::carpetas()` | Carpetas de la biblioteca (`''` y `YYYY/MM`); deja fuera respaldos, papelera del Pro y otros plugins |
-| `HUP\CargaImagenes\Optimizacion\Respaldos::dir()` | Carpeta de copias de originales (`uploads/hupci-originales`) para excluirla de escaneos |
-| `HUP\CargaImagenes\Optimizacion\Inventario::olvidar()` | Invalida la caché de 15 min tras mover, restaurar o borrar imágenes |
+| `HUP\CargaImagenes\Optimization\Converter::con_candado( $id, $tarea )` | Bloqueo MySQL por imagen (evita chocar con la cola, una regeneración o una reparación) |
+| `HUP\CargaImagenes\Optimization\References::mencionados( $nombres )` | Comprueba si una lista de nombres aparece en contenido, meta u opciones (incluye `hupci_archivos_en_uso`) |
+| `HUP\CargaImagenes\Optimization\Thumbnails::carpetas()` | Carpetas de la biblioteca (`''` y `YYYY/MM`); deja fuera respaldos, papelera del Pro y otros plugins |
+| `HUP\CargaImagenes\Optimization\Backups::dir()` | Carpeta de copias de originales (`uploads/hupci-originales`) para excluirla de escaneos |
+| `HUP\CargaImagenes\Optimization\Inventory::olvidar()` | Invalida la caché de 15 min tras mover, restaurar o borrar imágenes |
 | `hupci()->optimizacion()->ajustes->sumar_limpieza( $kb )` | Suma espacio liberado por limpiezas del Pro al total del panel |
 | `hupci()->optimizacion()->historial->anotar( $id, $accion, $estado, $mensaje, $kb )` | Registra movimientos de escaneo, papelera, restauración o borrado en `hupci_historial` |
 

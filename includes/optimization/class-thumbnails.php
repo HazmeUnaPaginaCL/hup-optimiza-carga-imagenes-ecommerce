@@ -3,18 +3,18 @@
  * Miniaturas: regenerarlas, vaciar un tamaño desactivado y limpiar las huérfanas.
  *
  * Ninguna de estas operaciones borra un archivo cuyo nombre aparece en el
- * contenido, los meta o las opciones (Referencias::mencionados): una miniatura
+ * contenido, los meta o las opciones (References::mencionados): una miniatura
  * pegada a mano en una página se quedaría rota. Regenerar nunca borra nada;
  * las miniaturas viejas que deja quedan como huérfanas para revisarlas aquí.
  *
  * @package HUP\CargaImagenes
  */
 
-namespace HUP\CargaImagenes\Optimizacion;
+namespace HUP\CargaImagenes\Optimization;
 
 defined( 'ABSPATH' ) || exit;
 
-final class Miniaturas {
+final class Thumbnails {
 
 	/** Nombre de una miniatura generada: «foto-300x200.jpg». */
 	public const PATRON = '/-\d+x\d+\.(?:jpe?g|png|webp|gif|avif)$/i';
@@ -25,11 +25,11 @@ final class Miniaturas {
 	/** Segundos de trabajo por petición. */
 	private const PRESUPUESTO = 15;
 
-	private Tamanos $tamanos;
-	private Historial $historial;
-	private Ajustes $ajustes;
+	private Sizes $tamanos;
+	private History $historial;
+	private Settings $ajustes;
 
-	public function __construct( Tamanos $tamanos, Historial $historial, Ajustes $ajustes ) {
+	public function __construct( Sizes $tamanos, History $historial, Settings $ajustes ) {
 		$this->tamanos   = $tamanos;
 		$this->historial = $historial;
 		$this->ajustes   = $ajustes;
@@ -75,7 +75,7 @@ final class Miniaturas {
 
 		$fin = count( $ids ) < 20 && $cursor === ( $ids ? end( $ids ) : $despues_de );
 		if ( $fin ) {
-			Inventario::olvidar();
+			Inventory::olvidar();
 		}
 
 		return array(
@@ -94,10 +94,10 @@ final class Miniaturas {
 	 * completo. No borra miniaturas viejas: quedan como huérfanas.
 	 */
 	public function regenerar( int $id ): true|\WP_Error {
-		return Convertidor::con_candado(
+		return Converter::con_candado(
 			$id,
 			static function () use ( $id ): true|\WP_Error {
-				Convertidor::cargar_herramientas();
+				Converter::cargar_herramientas();
 				$archivo = (string) get_attached_file( $id );
 				if ( '' === $archivo || ! is_file( $archivo ) ) {
 					/* translators: %s: nombre del archivo. */
@@ -153,7 +153,7 @@ final class Miniaturas {
 				$candidatos[ $id ] = $file;
 			}
 		}
-		$mencionados = Referencias::mencionados( array_values( $candidatos ) );
+		$mencionados = References::mencionados( array_values( $candidatos ) );
 
 		$borradas    = 0;
 		$conservadas = 0;
@@ -163,7 +163,7 @@ final class Miniaturas {
 				++$conservadas;
 				continue;
 			}
-			$hecho = Convertidor::con_candado(
+			$hecho = Converter::con_candado(
 				$id,
 				static function () use ( $id, $slug, $file, $base, &$borradas, &$bytes ): bool {
 					$meta = wp_get_attachment_metadata( $id );
@@ -175,8 +175,8 @@ final class Miniaturas {
 					// Otro tamaño o el principal pueden usar el mismo archivo.
 					$compartido = wp_basename( (string) $meta['file'] ) === $file || in_array( $file, array_column( (array) $meta['sizes'], 'file' ), true );
 					if ( ! $compartido ) {
-						$peso = Archivos::bytes( $ruta );
-						if ( ! Archivos::borrar( $ruta ) ) {
+						$peso = Files::bytes( $ruta );
+						if ( ! Files::borrar( $ruta ) ) {
 							return false;
 						}
 						$bytes += $peso;
@@ -208,7 +208,7 @@ final class Miniaturas {
 			do_action( 'hupci_biblioteca_limpiada', 'tamano', $borradas, $kb );
 		}
 		if ( $fin ) {
-			Inventario::olvidar();
+			Inventory::olvidar();
 		}
 
 		return array(
@@ -304,7 +304,7 @@ final class Miniaturas {
 
 		$conocidos = null;
 		$sueltas   = array();
-		foreach ( Archivos::buscar( $dir . '/*' ) as $archivo ) {
+		foreach ( Files::buscar( $dir . '/*' ) as $archivo ) {
 			$nombre = wp_basename( $archivo );
 			if ( ! preg_match( self::PATRON, $nombre ) ) {
 				continue;
@@ -318,12 +318,12 @@ final class Miniaturas {
 			return array();
 		}
 
-		$mencionados = Referencias::mencionados( array_keys( $sueltas ) );
+		$mencionados = References::mencionados( array_keys( $sueltas ) );
 		$lista       = array();
 		foreach ( $sueltas as $nombre => $archivo ) {
 			$lista[] = array(
 				'ruta'   => ( '' === $carpeta ? '' : $carpeta . '/' ) . $nombre,
-				'kb'     => (int) ceil( Archivos::bytes( $archivo ) / 1024 ),
+				'kb'     => (int) ceil( Files::bytes( $archivo ) / 1024 ),
 				'en_uso' => isset( $mencionados[ strtolower( $nombre ) ] ),
 			);
 		}
@@ -362,15 +362,15 @@ final class Miniaturas {
 		$hechas   = array();
 		foreach ( $por_dir as $carpeta => $archivos ) {
 			$conocidos   = $this->conocidos( (string) $carpeta );
-			$mencionados = Referencias::mencionados( array_keys( $archivos ) );
+			$mencionados = References::mencionados( array_keys( $archivos ) );
 			foreach ( $archivos as $nombre => [ $real, $ruta ] ) {
 				$clave = strtolower( (string) $nombre );
 				if ( isset( $conocidos[ $clave ] ) || isset( $mencionados[ $clave ] ) ) {
 					++$saltadas;
 					continue;
 				}
-				$peso = Archivos::bytes( $real );
-				if ( Archivos::borrar( $real ) ) {
+				$peso = Files::bytes( $real );
+				if ( Files::borrar( $real ) ) {
 					++$borradas;
 					$bytes   += $peso;
 					$hechas[] = $ruta;

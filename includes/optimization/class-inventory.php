@@ -11,11 +11,11 @@
  * @package HUP\CargaImagenes
  */
 
-namespace HUP\CargaImagenes\Optimizacion;
+namespace HUP\CargaImagenes\Optimization;
 
 defined( 'ABSPATH' ) || exit;
 
-final class Inventario {
+final class Inventory {
 
 	private const CACHE = 'hupci_inventario';
 	private const LOTE  = 500;
@@ -100,10 +100,10 @@ final class Inventario {
 
 				$principal = $base . $meta['file'];
 				$dir       = trailingslashit( dirname( $principal ) );
-				$bytes     = isset( $meta['filesize'] ) ? (int) $meta['filesize'] : Archivos::bytes( $principal );
+				$bytes     = isset( $meta['filesize'] ) ? (int) $meta['filesize'] : Files::bytes( $principal );
 				$sumar( 'originales', $principal, $bytes );
 				if ( ! empty( $meta['original_image'] ) && is_string( $meta['original_image'] ) ) {
-					$sumar( 'originales', $meta['original_image'], Archivos::bytes( $dir . $meta['original_image'] ) );
+					$sumar( 'originales', $meta['original_image'], Files::bytes( $dir . $meta['original_image'] ) );
 				}
 
 				$contados = array( wp_basename( $principal ) => true );
@@ -111,7 +111,7 @@ final class Inventario {
 					if ( ! is_array( $size ) || empty( $size['file'] ) || ! is_string( $size['file'] ) ) {
 						continue;
 					}
-					$peso = isset( $size['filesize'] ) ? (int) $size['filesize'] : Archivos::bytes( $dir . $size['file'] );
+					$peso = isset( $size['filesize'] ) ? (int) $size['filesize'] : Files::bytes( $dir . $size['file'] );
 					$slug = (string) $slug;
 					$datos['tamanos'][ $slug ] ??= array(
 						'count'      => 0,

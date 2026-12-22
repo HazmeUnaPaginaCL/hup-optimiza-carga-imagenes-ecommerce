@@ -27,7 +27,8 @@ define( 'HUPCI_URL', plugin_dir_url( __FILE__ ) );
 define( 'HUPCI_BASENAME', plugin_basename( __FILE__ ) );
 define( 'HUPCI_SLUG', 'hup-optimiza-carga-imagenes-ecommerce' );
 
-// HUP\CargaImagenes\Rest\Assignments → includes/Rest/Assignments.php.
+// Archivos al estilo WordPress, en inglés y minúsculas:
+// HUP\CargaImagenes\Rest\Assignments → includes/rest/class-assignments.php.
 spl_autoload_register(
 	static function ( string $class_name ): void {
 		$namespace = 'HUP\\CargaImagenes\\';
@@ -35,8 +36,13 @@ spl_autoload_register(
 			return;
 		}
 
-		$relative = substr( $class_name, strlen( $namespace ) );
-		$file     = HUPCI_PATH . 'includes/' . str_replace( '\\', '/', $relative ) . '.php';
+		$parts = array_map(
+			static fn( string $part ): string => strtolower( (string) preg_replace( '/(?<!^)[A-Z]/', '-$0', $part ) ),
+			explode( '\\', substr( $class_name, strlen( $namespace ) ) )
+		);
+		$class = array_pop( $parts );
+		$dir   = $parts ? implode( '/', $parts ) . '/' : '';
+		$file  = HUPCI_PATH . 'includes/' . $dir . 'class-' . $class . '.php';
 		if ( is_readable( $file ) ) {
 			require_once $file;
 		}
@@ -54,7 +60,7 @@ add_action(
 );
 
 // Sin eventos de WP-Cron huérfanos; la cola WebP queda en pausa.
-register_deactivation_hook( __FILE__, array( HUP\CargaImagenes\Optimizacion\Modulo::class, 'desactivar' ) );
+register_deactivation_hook( __FILE__, array( HUP\CargaImagenes\Optimization\Module::class, 'desactivar' ) );
 
 add_action(
 	'plugins_loaded',

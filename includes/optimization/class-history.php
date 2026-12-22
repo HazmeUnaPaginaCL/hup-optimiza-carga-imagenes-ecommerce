@@ -9,13 +9,13 @@
  * @package HUP\CargaImagenes
  */
 
-namespace HUP\CargaImagenes\Optimizacion;
+namespace HUP\CargaImagenes\Optimization;
 
 use HUP\CargaImagenes\Plugin;
 
 defined( 'ABSPATH' ) || exit;
 
-final class Historial {
+final class History {
 
 	/** Versión del esquema; al cambiarla, dbDelta actualiza la tabla. */
 	private const VERSION_BD = '1';

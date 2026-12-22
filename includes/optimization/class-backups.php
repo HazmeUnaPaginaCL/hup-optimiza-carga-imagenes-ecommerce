@@ -10,18 +10,18 @@
  * @package HUP\CargaImagenes
  */
 
-namespace HUP\CargaImagenes\Optimizacion;
+namespace HUP\CargaImagenes\Optimization;
 
 defined( 'ABSPATH' ) || exit;
 
-final class Respaldos {
+final class Backups {
 
 	public const CARPETA = 'hupci-originales';
 
-	private Ajustes $ajustes;
-	private Referencias $referencias;
+	private Settings $ajustes;
+	private References $referencias;
 
-	public function __construct( Ajustes $ajustes, Referencias $referencias ) {
+	public function __construct( Settings $ajustes, References $referencias ) {
 		$this->ajustes     = $ajustes;
 		$this->referencias = $referencias;
 	}
@@ -51,35 +51,35 @@ final class Respaldos {
 
 	/** Copia el original antes de borrarlo. No hace nada si el respaldo está apagado. */
 	public function guardar( int $id, string $archivo ): bool {
-		if ( ! $this->ajustes->get( 'respaldo' ) || ! is_file( $archivo ) || ! Archivos::carpeta( self::dir(), true ) ) {
+		if ( ! $this->ajustes->get( 'respaldo' ) || ! is_file( $archivo ) || ! Files::carpeta( self::dir(), true ) ) {
 			return false;
 		}
 
-		return Archivos::copiar( $archivo, self::ruta( $id, wp_basename( $archivo ) ) );
+		return Files::copiar( $archivo, self::ruta( $id, wp_basename( $archivo ) ) );
 	}
 
 	/** Copia el original completo de una subida «-scaled» (se guarda aparte del principal). */
 	public function guardar_completo( int $id, string $archivo ): bool {
-		if ( ! $this->ajustes->get( 'respaldo' ) || ! is_file( $archivo ) || ! Archivos::carpeta( self::dir(), true ) ) {
+		if ( ! $this->ajustes->get( 'respaldo' ) || ! is_file( $archivo ) || ! Files::carpeta( self::dir(), true ) ) {
 			return false;
 		}
 
-		return Archivos::copiar( $archivo, self::dir() . '/' . $id . '-completo_' . sanitize_file_name( wp_basename( $archivo ) ) );
+		return Files::copiar( $archivo, self::dir() . '/' . $id . '-completo_' . sanitize_file_name( wp_basename( $archivo ) ) );
 	}
 
 	public function guardar_pendiente( string $original, string $webp ): bool {
-		if ( ! $this->ajustes->get( 'respaldo' ) || ! is_file( $original ) || ! Archivos::carpeta( self::dir(), true ) ) {
+		if ( ! $this->ajustes->get( 'respaldo' ) || ! is_file( $original ) || ! Files::carpeta( self::dir(), true ) ) {
 			return false;
 		}
 
-		return Archivos::copiar( $original, self::ruta_pendiente( $webp, wp_basename( $original ) ) );
+		return Files::copiar( $original, self::ruta_pendiente( $webp, wp_basename( $original ) ) );
 	}
 
 	/** Asigna al adjunto recién creado el respaldo que se guardó al subir. */
 	public function reclamar( int $id, string $webp ): void {
-		foreach ( Archivos::buscar( self::dir() . '/.pending-' . md5( $webp ) . '-*' ) as $pendiente ) {
+		foreach ( Files::buscar( self::dir() . '/.pending-' . md5( $webp ) . '-*' ) as $pendiente ) {
 			$nombre = (string) preg_replace( '/^\.pending-[0-9a-f]{32}-/', '', wp_basename( $pendiente ) );
-			Archivos::mover( $pendiente, self::ruta( $id, $nombre ) );
+			Files::mover( $pendiente, self::ruta( $id, $nombre ) );
 			return;
 		}
 	}
@@ -87,8 +87,8 @@ final class Respaldos {
 	/** Respaldos provisionales que nunca se reclamaron (la subida falló). */
 	public function limpiar_pendientes( int $antiguedad = DAY_IN_SECONDS ): int {
 		$borrados = 0;
-		foreach ( Archivos::buscar( self::dir() . '/.pending-*' ) as $archivo ) {
-			if ( ( time() - (int) filemtime( $archivo ) ) > $antiguedad && Archivos::borrar( $archivo ) ) {
+		foreach ( Files::buscar( self::dir() . '/.pending-*' ) as $archivo ) {
+			if ( ( time() - (int) filemtime( $archivo ) ) > $antiguedad && Files::borrar( $archivo ) ) {
 				++$borrados;
 			}
 		}
@@ -97,13 +97,13 @@ final class Respaldos {
 	}
 
 	public function buscar( int $id ): string {
-		$found = Archivos::buscar( self::dir() . '/' . $id . '_*' );
+		$found = Files::buscar( self::dir() . '/' . $id . '_*' );
 
 		return $found[0] ?? '';
 	}
 
 	public function buscar_completo( int $id ): string {
-		$found = Archivos::buscar( self::dir() . '/' . $id . '-completo_*' );
+		$found = Files::buscar( self::dir() . '/' . $id . '-completo_*' );
 
 		return $found[0] ?? '';
 	}
@@ -112,7 +112,7 @@ final class Respaldos {
 	public function archivos(): array {
 		return array_values(
 			array_filter(
-				Archivos::buscar( self::dir() . '/*' ),
+				Files::buscar( self::dir() . '/*' ),
 				static fn( string $f ): bool => (bool) preg_match( '/^\d+(?:-completo)?_/', wp_basename( $f ) )
 			)
 		);
@@ -134,7 +134,7 @@ final class Respaldos {
 
 		return array(
 			'count'     => count( $archivos ),
-			'bytes'     => array_sum( array_map( array( Archivos::class, 'bytes' ), $archivos ) ),
+			'bytes'     => array_sum( array_map( array( Files::class, 'bytes' ), $archivos ) ),
 			'protegida' => self::protegida(),
 		);
 	}
@@ -157,13 +157,13 @@ final class Respaldos {
 			return new \WP_Error( 'hupci_webp_sin_respaldo', __( 'Esta imagen no tiene copia del original.', 'hup-optimiza-carga-imagenes-ecommerce' ), array( 'status' => 404 ) );
 		}
 
-		Convertidor::cargar_herramientas();
+		Converter::cargar_herramientas();
 
 		$actual = (string) get_attached_file( $id );
 		$dir    = '' !== $actual ? dirname( $actual ) : wp_upload_dir()['path'];
 		// Mientras era WebP otra subida pudo tomar el nombre del original.
 		$destino = trailingslashit( $dir ) . wp_unique_filename( $dir, (string) preg_replace( '/^\d+_/', '', wp_basename( $respaldo ) ) );
-		if ( ! Archivos::copiar( $respaldo, $destino ) ) {
+		if ( ! Files::copiar( $respaldo, $destino ) ) {
 			return new \WP_Error( 'hupci_webp_copia_fallida', __( 'No se pudo restaurar el archivo original.', 'hup-optimiza-carga-imagenes-ecommerce' ), array( 'status' => 500 ) );
 		}
 
@@ -171,12 +171,12 @@ final class Respaldos {
 		$completo          = '';
 		if ( '' !== $completo_respaldo ) {
 			$completo = trailingslashit( $dir ) . wp_unique_filename( $dir, (string) preg_replace( '/^\d+-completo_/', '', wp_basename( $completo_respaldo ) ) );
-			if ( ! Archivos::copiar( $completo_respaldo, $completo ) ) {
+			if ( ! Files::copiar( $completo_respaldo, $completo ) ) {
 				$completo = '';
 			}
 		}
 
-		$extra = '' !== $actual ? Convertidor::archivos_extra( $id, $actual ) : array(
+		$extra = '' !== $actual ? Converter::archivos_extra( $id, $actual ) : array(
 			'sizes'    => array(),
 			'original' => '',
 		);
@@ -205,23 +205,23 @@ final class Respaldos {
 
 		if ( '' !== $actual && $actual !== $destino ) {
 			// Las referencias vuelven al original; después se borran los WebP.
-			$this->referencias->reescribir( Convertidor::pares( $actual, $extra, $destino, is_array( $nueva ) ? $nueva : array(), $completo ) );
+			$this->referencias->reescribir( Converter::pares( $actual, $extra, $destino, is_array( $nueva ) ? $nueva : array(), $completo ) );
 
 			foreach ( array_unique( $extra['sizes'] ) as $tamano ) {
-				Archivos::borrar( $tamano );
+				Files::borrar( $tamano );
 			}
 			if ( '' !== $completo ) {
-				Archivos::borrar( $extra['original'] );
+				Files::borrar( $extra['original'] );
 			}
-			Archivos::borrar( $actual );
-			Archivos::borrar( (string) preg_replace( '/\.webp$/i', '.avif', $actual ) );
+			Files::borrar( $actual );
+			Files::borrar( (string) preg_replace( '/\.webp$/i', '.avif', $actual ) );
 		}
 
-		Archivos::borrar( $respaldo );
-		Archivos::borrar( $completo_respaldo );
-		delete_post_meta( $id, Convertidor::META_OMITIDA );
+		Files::borrar( $respaldo );
+		Files::borrar( $completo_respaldo );
+		delete_post_meta( $id, Converter::META_OMITIDA );
 		$this->ajustes->descontar_ahorro( $id );
-		Convertidor::olvidar_pendientes();
+		Converter::olvidar_pendientes();
 
 		/**
 		 * Después de devolver una imagen a su original.
@@ -241,7 +241,7 @@ final class Respaldos {
 	public function vaciar(): int {
 		$borrados = 0;
 		foreach ( $this->archivos() as $archivo ) {
-			$borrados += Archivos::borrar( $archivo ) ? 1 : 0;
+			$borrados += Files::borrar( $archivo ) ? 1 : 0;
 		}
 		$this->limpiar_pendientes( 0 );
 

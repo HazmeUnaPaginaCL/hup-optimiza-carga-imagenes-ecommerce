@@ -13,7 +13,7 @@ namespace HUP\CargaImagenes;
 
 defined( 'ABSPATH' ) || exit;
 
-final class Preferencias {
+final class Preferences {
 
 	public const META = 'hupci_modo_carga';
 

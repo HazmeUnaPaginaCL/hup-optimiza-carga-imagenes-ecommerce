@@ -11,18 +11,18 @@
 
 namespace HUP\CargaImagenes\Rest;
 
-use HUP\CargaImagenes\Optimizacion\Archivos;
-use HUP\CargaImagenes\Optimizacion\Convertidor;
-use HUP\CargaImagenes\Optimizacion\Modulo;
+use HUP\CargaImagenes\Optimization\Files;
+use HUP\CargaImagenes\Optimization\Converter;
+use HUP\CargaImagenes\Optimization\Module;
 use HUP\CargaImagenes\Plugin;
 
 defined( 'ABSPATH' ) || exit;
 
-final class Optimizacion {
+final class Optimization {
 
-	private Modulo $modulo;
+	private Module $modulo;
 
-	public function __construct( Modulo $modulo ) {
+	public function __construct( Module $modulo ) {
 		$this->modulo = $modulo;
 		add_action( 'rest_api_init', array( $this, 'register_routes' ) );
 	}
@@ -219,10 +219,10 @@ final class Optimizacion {
 
 	public function estado(): array {
 		return array(
-			'conflicto'  => Convertidor::conflicto(),
+			'conflicto'  => Converter::conflicto(),
 			'soporta'    => array(
-				'webp' => Convertidor::soporta( 'image/webp' ),
-				'avif' => Convertidor::soporta( 'image/avif' ),
+				'webp' => Converter::soporta( 'image/webp' ),
+				'avif' => Converter::soporta( 'image/avif' ),
 			),
 			'pendientes' => $this->modulo->convertidor->contar_pendientes(),
 			'ahorro_kb'  => $this->modulo->ajustes->ahorro_kb(),
@@ -248,8 +248,8 @@ final class Optimizacion {
 			'archivo'     => wp_basename( $archivo ),
 			'miniatura'   => (string) wp_get_attachment_image_url( $id, 'thumbnail' ),
 			'formato'     => strtoupper( str_replace( array( 'image/', 'jpeg' ), array( '', 'jpg' ), $mime ) ),
-			'kb'          => is_file( $archivo ) ? (int) round( Archivos::bytes( $archivo ) / 1024 ) : 0,
-			'convertible' => in_array( $mime, Convertidor::MIMES, true ),
+			'kb'          => is_file( $archivo ) ? (int) round( Files::bytes( $archivo ) / 1024 ) : 0,
+			'convertible' => in_array( $mime, Converter::MIMES, true ),
 			'respaldo'    => '' !== $this->modulo->respaldos->buscar( $id ),
 			'excluida'    => $excluida,
 			'por_patron'  => $excluida && ! $marcada,
@@ -262,7 +262,7 @@ final class Optimizacion {
 		$antes   = $this->modulo->ajustes->get( 'exclusiones' );
 		$guardado = $this->modulo->ajustes->guardar( $cambios );
 		if ( ! is_wp_error( $guardado ) && $guardado['exclusiones'] !== $antes ) {
-			Convertidor::olvidar_pendientes();
+			Converter::olvidar_pendientes();
 		}
 
 		return $guardado;
@@ -275,7 +275,7 @@ final class Optimizacion {
 	public function revertir( \WP_REST_Request $request ): array|\WP_Error {
 		$id = (int) $request['id'];
 
-		return Convertidor::con_candado( $id, fn() => $this->modulo->respaldos->revertir( $id ) );
+		return Converter::con_candado( $id, fn() => $this->modulo->respaldos->revertir( $id ) );
 	}
 
 	public function excluir( \WP_REST_Request $request ): array|\WP_Error {
@@ -284,7 +284,7 @@ final class Optimizacion {
 			return new \WP_Error( 'hupci_webp_no_adjunto', __( 'La imagen ya no existe.', 'hup-optimiza-carga-imagenes-ecommerce' ), array( 'status' => 404 ) );
 		}
 		$this->modulo->exclusiones->marcar( $id, (bool) $request['excluir'] );
-		Convertidor::olvidar_pendientes();
+		Converter::olvidar_pendientes();
 
 		return array(
 			'id'       => $id,

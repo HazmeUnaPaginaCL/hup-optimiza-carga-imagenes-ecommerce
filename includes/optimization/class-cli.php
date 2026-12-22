@@ -8,15 +8,15 @@
  * @package HUP\CargaImagenes
  */
 
-namespace HUP\CargaImagenes\Optimizacion;
+namespace HUP\CargaImagenes\Optimization;
 
 defined( 'ABSPATH' ) || exit;
 
 final class Cli {
 
-	private Modulo $modulo;
+	private Module $modulo;
 
-	public function __construct( Modulo $modulo ) {
+	public function __construct( Module $modulo ) {
 		$this->modulo = $modulo;
 	}
 
@@ -48,7 +48,7 @@ final class Cli {
 	 * @param array<string,string> $assoc
 	 */
 	public function convertir( array $args, array $assoc ): void {
-		if ( Convertidor::conflicto() ) {
+		if ( Converter::conflicto() ) {
 			\WP_CLI::error( 'El plugin WebP Image Converter está activo: desactívalo para convertir desde aquí.' );
 		}
 
@@ -150,7 +150,7 @@ final class Cli {
 
 		$hechas = 0;
 		foreach ( $ids as $id ) {
-			$resultado = Convertidor::con_candado( $id, fn() => $this->modulo->respaldos->revertir( $id ) );
+			$resultado = Converter::con_candado( $id, fn() => $this->modulo->respaldos->revertir( $id ) );
 			if ( is_wp_error( $resultado ) ) {
 				\WP_CLI::warning( sprintf( '#%d: %s', $id, $resultado->get_error_message() ) );
 			} else {
@@ -178,7 +178,7 @@ final class Cli {
 	public function estado( array $args, array $assoc ): void {
 		$respaldos = $this->modulo->respaldos->estadisticas();
 		$cola      = $this->modulo->cola->estado();
-		Convertidor::olvidar_pendientes();
+		Converter::olvidar_pendientes();
 
 		$filas = array(
 			array( 'dato' => 'Pendientes (JPG/PNG)', 'valor' => $this->modulo->convertidor->contar_pendientes() ),
@@ -186,9 +186,9 @@ final class Cli {
 			array( 'dato' => 'Copias del original', 'valor' => sprintf( '%d (%s)', $respaldos['count'], size_format( $respaldos['bytes'] ) ) ),
 			array( 'dato' => 'Conversión al subir', 'valor' => $this->modulo->ajustes->get( 'auto' ) ? 'sí' : 'no' ),
 			array( 'dato' => 'Cola', 'valor' => sprintf( '%s (%d/%d)', $cola['estado'], $cola['hechas'], $cola['total'] ) ),
-			array( 'dato' => 'Soporta WebP / AVIF', 'valor' => sprintf( '%s / %s', Convertidor::soporta( 'image/webp' ) ? 'sí' : 'no', Convertidor::soporta( 'image/avif' ) ? 'sí' : 'no' ) ),
+			array( 'dato' => 'Soporta WebP / AVIF', 'valor' => sprintf( '%s / %s', Converter::soporta( 'image/webp' ) ? 'sí' : 'no', Converter::soporta( 'image/avif' ) ? 'sí' : 'no' ) ),
 		);
-		if ( Convertidor::conflicto() ) {
+		if ( Converter::conflicto() ) {
 			$filas[] = array( 'dato' => 'Aviso', 'valor' => 'WebP Image Converter está activo: aquí no se convierte.' );
 		}
 

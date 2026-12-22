@@ -10,17 +10,17 @@
  * @package HUP\CargaImagenes
  */
 
-namespace HUP\CargaImagenes\Optimizacion;
+namespace HUP\CargaImagenes\Optimization;
 
 defined( 'ABSPATH' ) || exit;
 
-final class Exclusiones {
+final class Exclusions {
 
 	public const META = '_hupci_webp_excluida';
 
-	private Ajustes $ajustes;
+	private Settings $ajustes;
 
-	public function __construct( Ajustes $ajustes ) {
+	public function __construct( Settings $ajustes ) {
 		$this->ajustes = $ajustes;
 	}
 

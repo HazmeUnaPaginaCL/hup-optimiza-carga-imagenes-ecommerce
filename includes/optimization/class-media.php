@@ -14,13 +14,13 @@
  * @package HUP\CargaImagenes
  */
 
-namespace HUP\CargaImagenes\Optimizacion;
+namespace HUP\CargaImagenes\Optimization;
 
 use HUP\CargaImagenes\Plugin;
 
 defined( 'ABSPATH' ) || exit;
 
-final class Medios {
+final class Media {
 
 	private const ACCION_CONVERTIR = 'hupci_webp_convertir';
 	private const ACCION_REVERTIR  = 'hupci_webp_revertir';
@@ -30,12 +30,12 @@ final class Medios {
 	/** Segundos para la acción masiva; lo que no alcance se informa para repetir. */
 	private const PRESUPUESTO = 20;
 
-	private Ajustes $ajustes;
-	private Convertidor $convertidor;
-	private Respaldos $respaldos;
-	private Exclusiones $exclusiones;
+	private Settings $ajustes;
+	private Converter $convertidor;
+	private Backups $respaldos;
+	private Exclusions $exclusiones;
 
-	public function __construct( Ajustes $ajustes, Convertidor $convertidor, Respaldos $respaldos, Exclusiones $exclusiones ) {
+	public function __construct( Settings $ajustes, Converter $convertidor, Backups $respaldos, Exclusions $exclusiones ) {
 		$this->ajustes     = $ajustes;
 		$this->convertidor = $convertidor;
 		$this->respaldos   = $respaldos;
@@ -58,7 +58,7 @@ final class Medios {
 	}
 
 	private function activo(): bool {
-		return self::puede() && ! Convertidor::conflicto();
+		return self::puede() && ! Converter::conflicto();
 	}
 
 	// ── Acciones masivas ─────────────────────────────────────────────────────
@@ -105,9 +105,9 @@ final class Medios {
 					++$cuenta['omitidas'];
 					continue;
 				}
-				$resultado = Convertidor::con_candado( $id, fn() => $this->respaldos->revertir( $id ) );
+				$resultado = Converter::con_candado( $id, fn() => $this->respaldos->revertir( $id ) );
 			} else {
-				if ( ! in_array( get_post_mime_type( $id ), Convertidor::MIMES, true ) || $this->exclusiones->excluida( $id ) ) {
+				if ( ! in_array( get_post_mime_type( $id ), Converter::MIMES, true ) || $this->exclusiones->excluida( $id ) ) {
 					++$cuenta['omitidas'];
 					continue;
 				}
@@ -196,7 +196,7 @@ final class Medios {
 		}
 
 		$id          = (int) $post->ID;
-		$convertible = in_array( $mime, Convertidor::MIMES, true );
+		$convertible = in_array( $mime, Converter::MIMES, true );
 		$respaldo    = 'image/webp' === $mime && '' !== $this->respaldos->buscar( $id );
 
 		if ( $convertible || $respaldo ) {
@@ -242,7 +242,7 @@ final class Medios {
 		}
 
 		$this->exclusiones->marcar( $id, ! empty( $adjunto['hupci_webp_excluir'] ) );
-		Convertidor::olvidar_pendientes();
+		Converter::olvidar_pendientes();
 
 		return $post;
 	}
@@ -294,7 +294,7 @@ final class Medios {
 				$query->set( 'post_mime_type', 'image/webp' );
 				break;
 			case 'jpg-png':
-				$query->set( 'post_mime_type', Convertidor::MIMES );
+				$query->set( 'post_mime_type', Converter::MIMES );
 				break;
 			case 'respaldo':
 				$ids = $this->respaldos->ids();

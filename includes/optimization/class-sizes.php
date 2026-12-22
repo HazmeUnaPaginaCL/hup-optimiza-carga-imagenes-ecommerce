@@ -13,11 +13,11 @@
  * @package HUP\CargaImagenes
  */
 
-namespace HUP\CargaImagenes\Optimizacion;
+namespace HUP\CargaImagenes\Optimization;
 
 defined( 'ABSPATH' ) || exit;
 
-final class Tamanos {
+final class Sizes {
 
 	public const OPCION = 'hupci_tamanos';
 
@@ -101,7 +101,7 @@ final class Tamanos {
 		}
 
 		update_option( self::OPCION, $nuevo, false );
-		Inventario::olvidar();
+		Inventory::olvidar();
 
 		return $nuevo;
 	}

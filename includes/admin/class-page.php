@@ -9,8 +9,8 @@
 
 namespace HUP\CargaImagenes\Admin;
 
-use HUP\CargaImagenes\Optimizacion\Convertidor;
-use HUP\CargaImagenes\Optimizacion\Respaldos;
+use HUP\CargaImagenes\Optimization\Converter;
+use HUP\CargaImagenes\Optimization\Backups;
 use HUP\CargaImagenes\Plugin;
 
 defined( 'ABSPATH' ) || exit;
@@ -240,8 +240,8 @@ final class Page {
 			'assignmentsUrl'        => rest_url( $namespace . '/assignments' ),
 			'undoUrl'               => rest_url( $namespace . '/assignments/undo' ),
 			'preferenciasUrl'       => rest_url( $namespace . '/preferencias' ),
-			'modoCarga'             => \HUP\CargaImagenes\Preferencias::modo_carga( get_current_user_id() ),
-			'porPagina'             => \HUP\CargaImagenes\Preferencias::por_pagina( get_current_user_id() ),
+			'modoCarga'             => \HUP\CargaImagenes\Preferences::modo_carga( get_current_user_id() ),
+			'porPagina'             => \HUP\CargaImagenes\Preferences::por_pagina( get_current_user_id() ),
 			'editUrl'               => admin_url( 'post.php?post=__ID__&action=edit' ),
 			'skuUrl'                => rest_url( $namespace . '/sku-matches' ),
 			'uploadUrl'             => rest_url( 'wp/v2/media' ),
@@ -282,8 +282,8 @@ final class Page {
 
 		return array(
 			'url'        => rest_url( Plugin::REST_NAMESPACE . '/webp/' ),
-			'conflicto'  => Convertidor::conflicto(),
-			'soporta'    => Convertidor::soporta( 'image/webp' ),
+			'conflicto'  => Converter::conflicto(),
+			'soporta'    => Converter::soporta( 'image/webp' ),
 			'pendientes' => $modulo->convertidor->contar_pendientes(),
 			'ahorro_kb'  => $modulo->ajustes->ahorro_kb(),
 			'respaldos'  => $modulo->respaldos->estadisticas(),
@@ -396,7 +396,7 @@ final class Page {
 				$brands     = $this->get_filter_terms( 'product_brand' );
 				$statuses     = get_post_stati( array( 'internal' => false ), 'objects' );
 				$tray_sources = $this->tray_sources();
-				$por_pagina   = \HUP\CargaImagenes\Preferencias::por_pagina( get_current_user_id() );
+				$por_pagina   = \HUP\CargaImagenes\Preferences::por_pagina( get_current_user_id() );
 				require HUPCI_PATH . 'templates/carga.php';
 				break;
 			case 'por-defecto':
@@ -428,10 +428,10 @@ final class Page {
 					break;
 				}
 				$ajustes      = hupci()->optimizacion()->ajustes->todos();
-				$conflicto    = Convertidor::conflicto();
-				$soporta      = Convertidor::soporta( 'image/webp' );
-				$soporta_avif = Convertidor::soporta( 'image/avif' );
-				$protegida    = Respaldos::protegida();
+				$conflicto    = Converter::conflicto();
+				$soporta      = Converter::soporta( 'image/webp' );
+				$soporta_avif = Converter::soporta( 'image/avif' );
+				$protegida    = Backups::protegida();
 				require HUPCI_PATH . 'templates/optimizacion.php';
 				break;
 			case 'guia':

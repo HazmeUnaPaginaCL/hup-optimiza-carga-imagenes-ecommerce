@@ -11,15 +11,15 @@
  * @package HUP\CargaImagenes
  */
 
-namespace HUP\CargaImagenes\Optimizacion;
+namespace HUP\CargaImagenes\Optimization;
 
 defined( 'ABSPATH' ) || exit;
 
-final class Referencias {
+final class References {
 
-	private Ajustes $ajustes;
+	private Settings $ajustes;
 
-	public function __construct( Ajustes $ajustes ) {
+	public function __construct( Settings $ajustes ) {
 		$this->ajustes = $ajustes;
 	}
 
