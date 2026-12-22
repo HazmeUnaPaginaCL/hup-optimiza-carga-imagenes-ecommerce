@@ -21,7 +21,10 @@ y [`examples/hupci-addon-ejemplo.js`](examples/hupci-addon-ejemplo.js).
 | `hupci_imagen_por_defecto` | filtro PHP | Elegir la imagen por defecto de cada producto (reglas) |
 | `hupci.cuadricula.tarjeta` | acción JS (`wp.hooks`) | Agregar acciones a cada tarjeta de producto |
 | `hupci.bandeja.lista` | acción JS (`wp.hooks`) | Recibir la API de la bandeja |
+| `hupci_webp_convertida`, `hupci_webp_omitida`, `hupci_webp_fallida`, `hupci_webp_revertida` | acciones PHP | Eventos de la optimización WebP |
+| `hupci_webp_reescribir_referencias` | filtro PHP | Omitir la actualización de URLs de una conversión |
 | `hupci()->asignar_imagen()` / `deshacer()` | API PHP | Asignar y deshacer desde las rutas REST del addon |
+| `hupci()->optimizacion()` | API PHP | Convertir, revertir y leer respaldos y ajustes WebP |
 
 ---
 
@@ -252,6 +255,41 @@ $producto = hupci()->deshacer( $product_id, $undo_token );
 Códigos de error: `hupci_forbidden` (403), `hupci_target_unavailable` (404),
 `hupci_invalid_image` (400), `hupci_image_exists`, `hupci_assignment_busy` y
 `hupci_undo_conflict` (409), `hupci_save_failed` (500).
+
+## Optimización WebP
+
+El gratuito convierte JPG y PNG a WebP en el servidor (sin servicios externos).
+Los servicios están en `hupci()->optimizacion()`:
+
+```php
+$m = hupci()->optimizacion();
+$m->convertidor->convertir( $attachment_id ); // array (pesos en KB, `omitida`) o WP_Error
+$m->convertidor->pendientes( $limite );       // IDs en JPG/PNG sin omitir ni excluir
+$m->respaldos->revertir( $attachment_id );    // vuelve al original, si hay copia
+$m->respaldos->ids();                         // IDs con copia del original
+$m->exclusiones->excluida( $attachment_id );
+$m->ajustes->todos();
+```
+
+- `convertir()` no exige capacidades: quien la llama revisa `current_user_can()`.
+  Usa un bloqueo por imagen (409 `hupci_webp_ocupada` si ya se está convirtiendo).
+- Si el respaldo está activado y no se puede guardar, no convierte
+  (500 `hupci_webp_respaldo`): nunca borra un original sin copia.
+- Con el plugin WebP Image Converter activo no convierte (409 `hupci_webp_conflicto`).
+
+### Acciones
+
+- `hupci_webp_convertida( int $id, array $resultado )`: `original`, `webp` y
+  `ahorro` en KB (el ahorro cuenta miniaturas), `avif`, `reescritas`.
+- `hupci_webp_omitida( int $id, string $mensaje )`: el WebP pesaba más y se
+  conservó el original (queda marcado y sale de pendientes).
+- `hupci_webp_fallida( int $id, WP_Error $error )`.
+- `hupci_webp_revertida( int $id, string $archivo )`.
+
+### `hupci_webp_reescribir_referencias` (filtro)
+
+`( bool $reescribir, array $mapa )`: devuelve `false` para no actualizar las URL
+viejas en el contenido, los meta y las opciones en esa conversión.
 
 ## Prefijos reservados
 

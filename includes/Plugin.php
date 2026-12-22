@@ -20,6 +20,7 @@ final class Plugin {
 	private Images $images;
 	private Catalog $catalog;
 	private Placeholders $placeholders;
+	private Optimizacion\Modulo $optimizacion;
 
 	public static function instance(): Plugin {
 		return self::$instance ??= new self();
@@ -29,6 +30,7 @@ final class Plugin {
 		$this->images       = new Images();
 		$this->placeholders = new Placeholders( $this->images );
 		$this->catalog      = new Catalog( $this->images, $this->placeholders );
+		$this->optimizacion = new Optimizacion\Modulo();
 
 		new Rest\Assignments( $this, $this->catalog );
 		new Rest\Placeholders( $this->catalog, $this->placeholders, $this->images );
@@ -37,6 +39,11 @@ final class Plugin {
 		if ( is_admin() ) {
 			new Admin\Page();
 		}
+	}
+
+	/** Servicios de la optimización WebP (conversión, respaldos, ajustes). */
+	public function optimizacion(): Optimizacion\Modulo {
+		return $this->optimizacion;
 	}
 
 	/**
