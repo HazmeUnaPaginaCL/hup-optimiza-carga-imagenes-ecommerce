@@ -16,6 +16,9 @@ final class Ajustes {
 	/** Kilobytes liberados en total (conversiones y limpiezas). */
 	public const AHORRO = 'hupci_webp_ahorro_kb';
 
+	/** Kilobytes que aportó cada imagen a ese total. */
+	public const META_AHORRO = '_hupci_webp_ahorro_kb';
+
 	/**
 	 * Valores por defecto. La conversión al subir viene apagada: el plugin no
 	 * toca archivos hasta que el usuario lo pide. El respaldo viene encendido.
@@ -105,9 +108,19 @@ final class Ajustes {
 		return $out;
 	}
 
-	public function sumar_ahorro( int $kb ): void {
+	/** Suma al total y anota lo sumado en la imagen, para descontarlo si vuelve a su original. */
+	public function sumar_ahorro( int $id, int $kb ): void {
 		if ( $kb > 0 ) {
-			update_option( self::AHORRO, (int) get_option( self::AHORRO, 0 ) + $kb, false );
+			update_option( self::AHORRO, $this->ahorro_kb() + $kb, false );
+			update_post_meta( $id, self::META_AHORRO, $kb );
+		}
+	}
+
+	public function descontar_ahorro( int $id ): void {
+		$kb = (int) get_post_meta( $id, self::META_AHORRO, true );
+		if ( $kb > 0 ) {
+			update_option( self::AHORRO, max( 0, $this->ahorro_kb() - $kb ), false );
+			delete_post_meta( $id, self::META_AHORRO );
 		}
 	}
 

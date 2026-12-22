@@ -417,3 +417,29 @@
 	width: 96px;
 	height: 72px;
 }
+
+.hupci-webp [role="status"]:empty,
+.hupci-webp .hup-hint:empty {
+	display: none;
+}
+
+.hupci-webp-avance {
+	gap: 8px;
+}
+
+.hupci-webp-lado {
+	display: grid;
+	gap: 8px;
+	margin: 0;
+	min-width: 0;
+}
+
+.hupci-webp-lado img {
+	display: block;
+	width: 100%;
+	height: 320px;
+	object-fit: contain;
+	background: var(--hup-surface-2);
+	border: 1px solid var(--hup-border);
+	border-radius: var(--hup-radius-md);
+}

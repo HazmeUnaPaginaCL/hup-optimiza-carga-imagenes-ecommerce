@@ -412,7 +412,7 @@ final class Convertidor {
 
 		$despues = $this->ocupado( $webp, self::archivos_extra( $id, $webp ) );
 		$ahorro  = (int) round( ( $antes - $despues ) / 1024 );
-		$this->ajustes->sumar_ahorro( $ahorro );
+		$this->ajustes->sumar_ahorro( $id, $ahorro );
 		delete_post_meta( $id, self::META_OMITIDA );
 		self::olvidar_pendientes();
 

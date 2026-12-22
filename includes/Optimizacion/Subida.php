@@ -143,7 +143,7 @@ final class Subida {
 
 		$this->respaldos->reclamar( $id, $datos['webp'] );
 		$ahorro = max( 0, $datos['kb_original'] - $datos['kb_webp'] );
-		$this->ajustes->sumar_ahorro( $ahorro );
+		$this->ajustes->sumar_ahorro( $id, $ahorro );
 
 		/** Documentada en Convertidor::convertir(). */
 		do_action(

@@ -9,6 +9,8 @@
 
 namespace HUP\CargaImagenes\Admin;
 
+use HUP\CargaImagenes\Optimizacion\Convertidor;
+use HUP\CargaImagenes\Optimizacion\Respaldos;
 use HUP\CargaImagenes\Plugin;
 
 defined( 'ABSPATH' ) || exit;
@@ -63,17 +65,22 @@ final class Page {
 	 */
 	public function sections(): array {
 		$own = array(
-			'carga'       => array(
+			'carga'        => array(
 				'label' => __( 'Carga de imágenes', 'hup-optimiza-carga-imagenes-ecommerce' ),
 				'icon'  => 'dashicons-format-image',
 				'desc'  => __( 'Usa fotos de tu equipo o de la biblioteca para completar el catálogo.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			),
-			'por-defecto' => array(
+			'por-defecto'  => array(
 				'label' => __( 'Imagen por defecto', 'hup-optimiza-carga-imagenes-ecommerce' ),
 				'icon'  => 'dashicons-format-gallery',
 				'desc'  => __( 'Lo que ve el cliente mientras un producto no tiene foto propia.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			),
-			'guia'        => array(
+			'optimizacion' => array(
+				'label' => __( 'Optimización', 'hup-optimiza-carga-imagenes-ecommerce' ),
+				'icon'  => 'dashicons-performance',
+				'desc'  => __( 'Convierte tus fotos JPG y PNG a WebP para que la tienda cargue más rápido.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			),
+			'guia'         => array(
 				'label' => __( 'Guía', 'hup-optimiza-carga-imagenes-ecommerce' ),
 				'icon'  => 'dashicons-book',
 				'desc'  => __( 'Cómo completar las fotos del catálogo paso a paso.', 'hup-optimiza-carga-imagenes-ecommerce' ),
@@ -141,7 +148,7 @@ final class Page {
 		wp_enqueue_script( $ui, HUPCI_URL . 'hup-ui/hup-admin.js', array(), self::UI_VERSION, true );
 
 		$media = array();
-		if ( $can_use && in_array( $tab, array( 'carga', 'por-defecto' ), true ) ) {
+		if ( $can_use && in_array( $tab, array( 'carga', 'por-defecto', 'optimizacion' ), true ) ) {
 			wp_enqueue_media();
 			$media[] = 'media-editor';
 		}
@@ -154,13 +161,16 @@ final class Page {
 		} elseif ( 'por-defecto' === $tab ) {
 			wp_enqueue_script( 'hupci-placeholders', HUPCI_URL . 'assets/js/placeholders.js', array_merge( array( $ui ), $media ), $this->asset_version( 'js/placeholders.js' ), true );
 			$first = 'hupci-placeholders';
+		} elseif ( 'optimizacion' === $tab && $can_use ) {
+			wp_enqueue_script( 'hupci-optimizacion', HUPCI_URL . 'assets/js/optimizacion.js', array_merge( array( $ui ), $media ), $this->asset_version( 'js/optimizacion.js' ), true );
+			$first = 'hupci-optimizacion';
 		}
 
 		if ( '' !== $first ) {
 			// wp_localize_script convertiría los booleanos en texto ("0" es truthy en JS).
 			wp_add_inline_script(
 				$first,
-				'window.hupciConfig = ' . wp_json_encode( $this->config( $can_use ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . ';',
+				'window.hupciConfig = ' . wp_json_encode( $this->config( $can_use, $tab ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . ';',
 				'before'
 			);
 		}
@@ -173,7 +183,7 @@ final class Page {
 		do_action( 'hupci_admin_enqueue', $tab );
 	}
 
-	private function config( bool $can_use_media ): array {
+	private function config( bool $can_use_media, string $tab ): array {
 		$namespace = Plugin::REST_NAMESPACE;
 		$config    = array(
 			'pendingUrl'            => rest_url( $namespace . '/pending' ),
@@ -191,6 +201,9 @@ final class Page {
 			'nonce'                 => wp_create_nonce( 'wp_rest' ),
 			'labels'                => $this->labels(),
 		);
+		if ( 'optimizacion' === $tab ) {
+			$config['webp'] = $this->config_webp();
+		}
 
 		/**
 		 * Configuración que recibe el JS del panel como `window.hupciConfig`.
@@ -201,6 +214,23 @@ final class Page {
 		$filtered = apply_filters( 'hupci_admin_config', $config );
 
 		return array_merge( is_array( $filtered ) ? $filtered : array(), $config );
+	}
+
+	/** Datos de partida de «Optimización». Lee la cola sin avanzarla: abrir la página no convierte nada. */
+	private function config_webp(): array {
+		$modulo = hupci()->optimizacion();
+
+		return array(
+			'url'        => rest_url( Plugin::REST_NAMESPACE . '/webp/' ),
+			'conflicto'  => Convertidor::conflicto(),
+			'soporta'    => Convertidor::soporta( 'image/webp' ),
+			'pendientes' => $modulo->convertidor->contar_pendientes(),
+			'ahorro_kb'  => $modulo->ajustes->ahorro_kb(),
+			'respaldos'  => $modulo->respaldos->estadisticas(),
+			'respaldo'   => (bool) $modulo->ajustes->get( 'respaldo' ),
+			'cola'       => $modulo->cola->leer(),
+			'labels'     => $this->optimizacion_labels(),
+		);
 	}
 
 	public function render(): void {
@@ -311,6 +341,15 @@ final class Page {
 			case 'por-defecto':
 				require HUPCI_PATH . 'templates/por-defecto.php';
 				break;
+			case 'optimizacion':
+				$ajustes      = hupci()->optimizacion()->ajustes->todos();
+				$conflicto    = Convertidor::conflicto();
+				$soporta      = Convertidor::soporta( 'image/webp' );
+				$soporta_avif = Convertidor::soporta( 'image/avif' );
+				$protegida    = Respaldos::protegida();
+				$puede_todo   = $can_use_media && current_user_can( 'edit_others_posts' );
+				require HUPCI_PATH . 'templates/optimizacion.php';
+				break;
 			case 'guia':
 				require HUPCI_PATH . 'templates/guia.php';
 				break;
@@ -391,6 +430,59 @@ final class Page {
 			'searchError'    => __( 'No se pudieron buscar los productos.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			'previewError'   => __( 'No se pudo mostrar la vista previa.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			'previewLoading' => __( 'Cargando vista previa…', 'hup-optimiza-carga-imagenes-ecommerce' ),
+		);
+	}
+
+	private function optimizacion_labels(): array {
+		return array(
+			/* translators: %s: cantidad de imágenes. */
+			'pendientes'        => __( 'Convertir %s imágenes', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'pendienteUna'      => __( 'Convertir 1 imagen', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'corriendo'         => __( 'Convirtiendo la biblioteca', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'pausada'           => __( 'Conversión en pausa', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'pausadaConflicto'  => __( 'En pausa: el plugin WebP Image Converter está activo. Desactívalo para continuar.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'terminada'         => __( 'Conversión terminada', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'nada'              => __( 'Tu biblioteca está al día', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'nadaDesc'          => __( 'No quedan imágenes JPG o PNG por convertir.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			/* translators: %s: cantidad de imágenes. */
+			'listas'            => __( '%s imágenes por convertir', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'listaUna'          => __( '1 imagen por convertir', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'listasDesc'        => __( 'Se convierten de a poco. Puedes pausar cuando quieras.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			/* translators: 1: imágenes revisadas, 2: total de imágenes. */
+			'avance'            => __( '%1$s de %2$s', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			/* translators: 1: convertidas, 2: conservadas en su formato, 3: con error, 4: espacio (ej. 12 MB). */
+			'resumen'           => __( 'Convertidas: %1$s · Sin cambios: %2$s · Con error: %3$s · Espacio liberado: %4$s', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			/* translators: 1: ID de la imagen, 2: resultado o nombre del archivo. */
+			'registro'          => __( 'Imagen %1$s: %2$s', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'confirmarSinCopia' => __( 'No se guardará copia de los originales, así que no podrás volver atrás. ¿Convertir igual?', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'confirmarCancelar' => __( '¿Cancelar la conversión? Las imágenes ya convertidas quedan en WebP.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'sinConexion'       => __( 'No se pudo consultar el avance. Se reintenta en unos segundos.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'elegir'            => __( 'Elegir una imagen', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'usar'              => __( 'Usar esta imagen', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'generando'         => __( 'Generando la vista previa…', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'convirtiendo'      => __( 'Convirtiendo…', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'restaurando'       => __( 'Restaurando…', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'copia'             => __( 'con copia del original', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'excluida'          => __( 'excluida de la conversión', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'porPatron'         => __( 'excluida por un patrón de nombre', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'noEditable'        => __( 'Tu cuenta no puede modificar esta imagen.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'yaWebp'            => __( 'Esta imagen ya está en WebP. Para probar otra calidad, elige una JPG o PNG.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'sinSoporte'        => __( 'Esta imagen no se puede convertir: solo JPG y PNG.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			/* translators: %s: porcentaje de ahorro. */
+			'ahorroPct'         => __( '%s%% menos', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'masPesada'         => __( 'Pesa más que el original', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'igual'             => __( 'Pesa lo mismo', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			/* translators: %s: espacio liberado (ej. 120 KB). */
+			'convertida'        => __( 'Imagen convertida: %s menos.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'revertida'         => __( 'La imagen volvió a su original.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'marcada'           => __( 'La imagen no se convertirá.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'desmarcada'        => __( 'La imagen se puede volver a convertir.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			/* translators: %s: calidad de 10 a 100. */
+			'calidadGuardada'   => __( 'Calidad guardada: %s.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'guardando'         => __( 'Guardando…', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'guardar'           => __( 'Guardar cambios', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'guardado'          => __( 'Cambios guardados.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'errorGeneral'      => __( 'No se pudo completar. Inténtalo de nuevo.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 		);
 	}
 

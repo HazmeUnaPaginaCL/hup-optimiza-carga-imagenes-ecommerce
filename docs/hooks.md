@@ -76,8 +76,8 @@ add_filter( 'hupci_admin_secciones', function ( array $secciones ) {
 ```
 
 Las secciones del addon van entre «Guía» y «Más de HUP». Las claves del
-plugin (`carga`, `por-defecto`, `guia`, `mas-de-hup`) no se pueden quitar ni
-cambiar. Máximo 7 secciones en total: el addon tiene 3 lugares.
+plugin (`carga`, `por-defecto`, `optimizacion`, `guia`, `mas-de-hup`) no se pueden quitar ni
+cambiar. Máximo 7 secciones en total: el addon tiene 2 lugares.
 La URL de una sección es `HUP\CargaImagenes\Plugin::admin_url( 'clave' )`.
 
 ### `hupci_seccion_{clave}` (acción)
@@ -314,6 +314,7 @@ Todas piden `manage_woocommerce` + `upload_files`; las que tocan una imagen,
 |---|---|---|
 | `/webp/estado` | GET | Pendientes, ahorro, copias, soporte WebP/AVIF, conflicto y cola |
 | `/webp/ajustes` | GET, POST | Leer o guardar ajustes (solo las claves enviadas) |
+| `/webp/imagen` | GET `id` | Formato, peso, copia y exclusión de una imagen (`read_post`) |
 | `/webp/convertir` | POST `id` | Convertir una imagen |
 | `/webp/revertir` | POST `id` | Volver al original |
 | `/webp/excluir` | POST `id`, `excluir` | Marcar o desmarcar «No convertir» |

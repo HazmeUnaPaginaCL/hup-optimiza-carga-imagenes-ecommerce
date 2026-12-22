@@ -214,6 +214,7 @@ final class Respaldos {
 		Archivos::borrar( $respaldo );
 		Archivos::borrar( $completo_respaldo );
 		delete_post_meta( $id, Convertidor::META_OMITIDA );
+		$this->ajustes->descontar_ahorro( $id );
 		Convertidor::olvidar_pendientes();
 
 		/**

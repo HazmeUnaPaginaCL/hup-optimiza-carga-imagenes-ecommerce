@@ -11,6 +11,7 @@
 
 namespace HUP\CargaImagenes\Rest;
 
+use HUP\CargaImagenes\Optimizacion\Archivos;
 use HUP\CargaImagenes\Optimizacion\Convertidor;
 use HUP\CargaImagenes\Optimizacion\Modulo;
 use HUP\CargaImagenes\Plugin;
@@ -62,6 +63,17 @@ final class Optimizacion {
 					'permission_callback' => $puede,
 					'args'                => $this->args_ajustes(),
 				),
+			)
+		);
+
+		register_rest_route(
+			$ns,
+			'/webp/imagen',
+			array(
+				'methods'             => \WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'imagen' ),
+				'permission_callback' => array( $this, 'puede_ver' ),
+				'args'                => $imagen,
 			)
 		);
 
@@ -216,6 +228,32 @@ final class Optimizacion {
 			'ahorro_kb'  => $this->modulo->ajustes->ahorro_kb(),
 			'respaldos'  => $this->modulo->respaldos->estadisticas(),
 			'cola'       => $this->modulo->cola->estado(),
+		);
+	}
+
+	/** Lo que el panel necesita para ofrecer convertir, volver al original o excluir una imagen. */
+	public function imagen( \WP_REST_Request $request ): array|\WP_Error {
+		$id = (int) $request['id'];
+		if ( 'attachment' !== get_post_type( $id ) ) {
+			return new \WP_Error( 'hupci_webp_no_adjunto', __( 'La imagen ya no existe.', 'hup-optimiza-carga-imagenes-ecommerce' ), array( 'status' => 404 ) );
+		}
+
+		$archivo  = (string) get_attached_file( $id );
+		$mime     = (string) get_post_mime_type( $id );
+		$marcada  = $this->modulo->exclusiones->marcada( $id );
+		$excluida = $this->modulo->exclusiones->excluida( $id );
+
+		return array(
+			'id'          => $id,
+			'archivo'     => wp_basename( $archivo ),
+			'miniatura'   => (string) wp_get_attachment_image_url( $id, 'thumbnail' ),
+			'formato'     => strtoupper( str_replace( array( 'image/', 'jpeg' ), array( '', 'jpg' ), $mime ) ),
+			'kb'          => is_file( $archivo ) ? (int) round( Archivos::bytes( $archivo ) / 1024 ) : 0,
+			'convertible' => in_array( $mime, Convertidor::MIMES, true ),
+			'respaldo'    => '' !== $this->modulo->respaldos->buscar( $id ),
+			'excluida'    => $excluida,
+			'por_patron'  => $excluida && ! $marcada,
+			'editable'    => current_user_can( 'edit_post', $id ),
 		);
 	}
 

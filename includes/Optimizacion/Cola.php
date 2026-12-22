@@ -59,8 +59,15 @@ final class Cola {
 		);
 	}
 
-	/** @return array<string,mixed> */
-	private function leer(): array {
+	/**
+	 * Estado guardado, sin avanzar la cola. Siempre se lee de la base: un paso
+	 * dura varios segundos y la caché de su petición no vería una pausa o una
+	 * cancelación hecha desde el panel (y al guardar la pisaría).
+	 *
+	 * @return array<string,mixed>
+	 */
+	public function leer(): array {
+		wp_cache_delete( self::OPCION, 'options' );
 		$cola = get_option( self::OPCION, array() );
 
 		return array_merge( self::vacia(), is_array( $cola ) ? $cola : array() );
@@ -221,7 +228,8 @@ final class Cola {
 		$this->guardar( $cola );
 		self::programar( self::PRESUPUESTO + 40 );
 
-		$inicio = microtime( true );
+		$inicio   = microtime( true );
+		$iniciada = $cola['iniciada'];
 		foreach ( $lote as $id ) {
 			if ( microtime( true ) - $inicio > self::PRESUPUESTO ) {
 				break;
@@ -230,7 +238,7 @@ final class Cola {
 			// El cursor avanza ANTES de convertir: si la imagen tumba el proceso,
 			// la cola la salta en vez de quedarse pegada en ella.
 			$cola = $this->leer();
-			if ( 'corriendo' !== $cola['estado'] ) {
+			if ( 'corriendo' !== $cola['estado'] || $iniciada !== $cola['iniciada'] ) {
 				return;
 			}
 			$cola['cursor']      = $id;
@@ -240,8 +248,8 @@ final class Cola {
 			$resultado = $this->convertidor->convertir( $id );
 
 			$cola = $this->leer();
-			if ( 'inactiva' === $cola['estado'] ) {
-				return; // Se canceló mientras convertía.
+			if ( 'inactiva' === $cola['estado'] || $iniciada !== $cola['iniciada'] ) {
+				return; // Se canceló (o se empezó otra) mientras convertía.
 			}
 			$this->anotar( $cola, $id, $resultado );
 			$this->guardar( $cola );
