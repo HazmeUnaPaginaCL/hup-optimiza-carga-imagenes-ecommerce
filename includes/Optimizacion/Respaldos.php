@@ -146,6 +146,12 @@ final class Respaldos {
 	 * @return array{id:int,file:string}|\WP_Error
 	 */
 	public function revertir( int $id ): array|\WP_Error {
+		// Sin adjunto (registro borrado o cambiado de tipo) no hay a quién devolver
+		// el original: copiarlo dejaría un archivo suelto en uploads. El respaldo se queda.
+		if ( 'attachment' !== get_post_type( $id ) ) {
+			return new \WP_Error( 'hupci_webp_sin_adjunto', __( 'Esta imagen ya no está en la biblioteca de medios. Su copia del original se conserva.', 'hup-optimiza-carga-imagenes-ecommerce' ), array( 'status' => 404 ) );
+		}
+
 		$respaldo = $this->buscar( $id );
 		if ( '' === $respaldo ) {
 			return new \WP_Error( 'hupci_webp_sin_respaldo', __( 'Esta imagen no tiene copia del original.', 'hup-optimiza-carga-imagenes-ecommerce' ), array( 'status' => 404 ) );

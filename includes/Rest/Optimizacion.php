@@ -273,7 +273,9 @@ final class Optimizacion {
 	}
 
 	public function revertir( \WP_REST_Request $request ): array|\WP_Error {
-		return $this->modulo->respaldos->revertir( (int) $request['id'] );
+		$id = (int) $request['id'];
+
+		return Convertidor::con_candado( $id, fn() => $this->modulo->respaldos->revertir( $id ) );
 	}
 
 	public function excluir( \WP_REST_Request $request ): array|\WP_Error {

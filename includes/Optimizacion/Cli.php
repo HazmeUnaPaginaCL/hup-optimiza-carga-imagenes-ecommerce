@@ -150,7 +150,7 @@ final class Cli {
 
 		$hechas = 0;
 		foreach ( $ids as $id ) {
-			$resultado = $this->modulo->respaldos->revertir( $id );
+			$resultado = Convertidor::con_candado( $id, fn() => $this->modulo->respaldos->revertir( $id ) );
 			if ( is_wp_error( $resultado ) ) {
 				\WP_CLI::warning( sprintf( '#%d: %s', $id, $resultado->get_error_message() ) );
 			} else {

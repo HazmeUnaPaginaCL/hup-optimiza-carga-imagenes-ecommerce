@@ -105,7 +105,7 @@ final class Medios {
 					++$cuenta['omitidas'];
 					continue;
 				}
-				$resultado = $this->respaldos->revertir( $id );
+				$resultado = Convertidor::con_candado( $id, fn() => $this->respaldos->revertir( $id ) );
 			} else {
 				if ( ! in_array( get_post_mime_type( $id ), Convertidor::MIMES, true ) || $this->exclusiones->excluida( $id ) ) {
 					++$cuenta['omitidas'];
