@@ -18,6 +18,7 @@ y [`examples/hupci-addon-ejemplo.js`](examples/hupci-addon-ejemplo.js).
 | `hupci_admin_config` | filtro PHP | Sumar datos a `window.hupciConfig` |
 | `hupci_producto_item` | filtro PHP | Sumar datos a cada producto de la cuadrícula |
 | `hupci_tray_sources` | filtro PHP | Botones extra en la bandeja |
+| `hupci_imagen_por_defecto` | filtro PHP | Elegir la imagen por defecto de cada producto (reglas) |
 | `hupci.cuadricula.tarjeta` | acción JS (`wp.hooks`) | Agregar acciones a cada tarjeta de producto |
 | `hupci.bandeja.lista` | acción JS (`wp.hooks`) | Recibir la API de la bandeja |
 | `hupci()->asignar_imagen()` / `deshacer()` | API PHP | Asignar y deshacer desde las rutas REST del addon |
@@ -178,6 +179,46 @@ descarga la imagen en su propia ruta REST (por ejemplo con
 `media_sideload_image()`) y entrega el adjunto con `addImages()`. Para aceptar
 imágenes arrastradas desde otra pestaña, el addon escucha `dragover`/`drop` en
 `[data-hupci-tray-drop]` (el gratuito solo reacciona a archivos, `Files`).
+
+## Imagen por defecto
+
+### `hupci_imagen_por_defecto` (filtro)
+
+El gratuito trae **una** imagen por defecto global. Este filtro deja que el
+addon elija otra imagen para cada producto sin foto propia (por ejemplo, reglas
+por categoría, marca o etiqueta). El addon guarda sus reglas en su propia
+opción (`hupcip_…`) y las pinta en su propia sección (`hupci_admin_secciones`).
+
+```php
+add_filter( 'hupci_imagen_por_defecto', function ( ?array $resultado, WC_Product $product ) {
+	if ( $resultado ) {
+		return $resultado; // otro addon ya respondió
+	}
+	// … buscar la regla que gana para $product …
+	return array(
+		'key'      => 'product_cat:12',   // identifica la regla en la cobertura
+		'image_id' => 345,                 // adjunto de la biblioteca
+		'label'    => 'Categoría · Poleras',
+	);
+}, 10, 2 );
+```
+
+- Se consulta en la tienda (vistas clásicas y bloques), en la cobertura, en el
+  filtro de grupos de la cuadrícula y en la vista previa del panel, **solo** para
+  productos sin foto propia y solo si «Usar imágenes por defecto en la tienda»
+  está activado.
+- Devuelve `null` para dejar que decida la imagen global.
+- El gratuito valida la respuesta: `image_id` entero de un adjunto público,
+  `label` texto no vacío (se le quitan las etiquetas HTML) y `key` con el formato
+  `[a-z0-9_-]+` y hasta tres `:…` más (máximo 58 caracteres). La clave `global`
+  está reservada. Si algo no calza, se usa la imagen global.
+- La cobertura agrupa por `key` y muestra el `label`; el grupo se filtra con
+  `coverage=rule:{key}` en `hupci/v1/pending`.
+- Se llama una vez por producto en cada tramo de la cuadrícula o la cobertura:
+  el addon debe guardar en memoria lo que reutilice (términos, ancestros).
+- La vista previa de la sección «Imagen por defecto» usa las reglas
+  **guardadas** del addon. Una vista previa de reglas sin guardar va en la
+  sección y la ruta REST del addon.
 
 ## API PHP: asignar y deshacer
 

@@ -44,8 +44,8 @@ defined( 'ABSPATH' ) || exit;
 				<div><?php esc_html_e( 'Sí. Marca los productos con «Seleccionar producto» o «Seleccionar visibles» y pulsa «Asignar foto activa a seleccionados». Antes de guardar verás la lista para revisarla.', 'hup-carga-imagenes-ecommerce' ); ?></div>
 			</details>
 			<details class="hup-accordion">
-				<summary><?php esc_html_e( '¿Qué hacen las imágenes por defecto?', 'hup-carga-imagenes-ecommerce' ); ?></summary>
-				<div><?php esc_html_e( 'Cambian lo que ve el cliente en la tienda en lugar del marcador gris de WooCommerce, según la categoría, marca o etiqueta del producto. No se guardan en el producto: este sigue pendiente hasta que le asignes su propia foto.', 'hup-carga-imagenes-ecommerce' ); ?></div>
+				<summary><?php esc_html_e( '¿Qué hace la imagen por defecto?', 'hup-carga-imagenes-ecommerce' ); ?></summary>
+				<div><?php esc_html_e( 'Cambia lo que ve el cliente en la tienda en lugar del marcador gris de WooCommerce, en todos los productos sin foto propia. No se guarda en el producto: este sigue pendiente hasta que le asignes su propia foto.', 'hup-carga-imagenes-ecommerce' ); ?></div>
 			</details>
 			<details class="hup-accordion">
 				<summary><?php esc_html_e( '¿Qué cuenta la cobertura?', 'hup-carga-imagenes-ecommerce' ); ?></summary>

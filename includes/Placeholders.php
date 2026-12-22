@@ -1,6 +1,11 @@
 <?php
 /**
- * Reglas ordenadas para imágenes por defecto del catálogo.
+ * Imagen por defecto del catálogo: la que ve el cliente en lugar del marcador
+ * gris de WooCommerce cuando un producto no tiene foto propia.
+ *
+ * Un addon puede elegir otra imagen para cada producto con el filtro
+ * `hupci_imagen_por_defecto` (ver docs/hooks.md); la imagen global queda
+ * como respaldo.
  *
  * @package HUP\CargaImagenes
  */
@@ -12,7 +17,13 @@ defined( 'ABSPATH' ) || exit;
 final class Placeholders {
 
 	public const OPTION = 'hupci_placeholders';
-	public const TAXONOMIES = array( 'product_cat', 'product_brand', 'product_tag' );
+
+	/**
+	 * Formato de las claves que puede devolver un addon. La cobertura las usa en
+	 * `rule:{clave}`, que la REST limita a 64 caracteres: la clave llega hasta 58.
+	 */
+	public const KEY_PATTERN = '/^[a-z0-9_-]+(?::[a-z0-9_-]+){0,3}$/';
+	public const KEY_MAX     = 58;
 
 	private Images $images;
 	private ?array $stored = null;
@@ -35,42 +46,20 @@ final class Placeholders {
 
 	public function save_settings( array $input ): array|\WP_Error {
 		$settings = $this->normalize( $input );
-		if ( count( $input['rules'] ) !== count( $settings['rules'] ) ) {
+
+		$global_id = $settings['global_id'];
+		if ( $global_id && ( ! current_user_can( 'read_post', $global_id ) || '' === $this->get_public_preview_url( $global_id ) ) ) {
 			return new \WP_Error(
-				'hupci_placeholder_invalid_rules',
-				__( 'Usa una sola regla por término y elige una imagen para cada regla.', 'hup-carga-imagenes-ecommerce' ),
+				'hupci_placeholder_invalid_media',
+				__( 'Elige una imagen pública de la biblioteca como imagen por defecto.', 'hup-carga-imagenes-ecommerce' ),
 				array( 'status' => 400 )
 			);
-		}
-
-		foreach ( $settings['rules'] as $rule ) {
-			if ( ! $this->get_term( $rule['taxonomy'], $rule['term_id'] ) ) {
-				return new \WP_Error(
-					'hupci_placeholder_invalid_term',
-					__( 'Una regla usa una categoría, marca o etiqueta que no está disponible.', 'hup-carga-imagenes-ecommerce' ),
-					array( 'status' => 400 )
-				);
-			}
-		}
-
-		$image_ids = array_column( $settings['rules'], 'image_id' );
-		if ( $settings['global_id'] ) {
-			$image_ids[] = $settings['global_id'];
-		}
-		foreach ( array_unique( $image_ids ) as $id ) {
-			if ( ! current_user_can( 'read_post', $id ) || '' === $this->get_public_preview_url( $id ) ) {
-				return new \WP_Error(
-					'hupci_placeholder_invalid_media',
-					__( 'Elige imágenes públicas de la biblioteca para los marcadores del catálogo.', 'hup-carga-imagenes-ecommerce' ),
-					array( 'status' => 400 )
-				);
-			}
 		}
 
 		if ( ! update_option( self::OPTION, $settings, false ) && $settings !== $this->get_settings() ) {
 			return new \WP_Error(
 				'hupci_placeholder_save_failed',
-				__( 'No se pudieron guardar las imágenes por defecto.', 'hup-carga-imagenes-ecommerce' ),
+				__( 'No se pudo guardar la imagen por defecto.', 'hup-carga-imagenes-ecommerce' ),
 				array( 'status' => 500 )
 			);
 		}
@@ -92,7 +81,10 @@ final class Placeholders {
 	}
 
 	/**
-	 * Resuelve el marcador HUP para un producto que ya fue clasificado como pendiente.
+	 * Resuelve la imagen por defecto de un producto que ya fue clasificado como pendiente.
+	 *
+	 * Primero pregunta al filtro `hupci_imagen_por_defecto`; si nadie responde con
+	 * una imagen pública válida, usa la imagen global.
 	 *
 	 * @return array{key:string,image_id:int,label:string}|null
 	 */
@@ -102,35 +94,9 @@ final class Placeholders {
 			return null;
 		}
 
-		$memberships = array();
-		$ancestors   = null;
-		foreach ( $settings['rules'] as $rule ) {
-			$taxonomy = $rule['taxonomy'];
-			$term_id  = $rule['term_id'];
-			if ( ! array_key_exists( $taxonomy, $memberships ) ) {
-				$terms = get_the_terms( $product->get_id(), $taxonomy );
-				$memberships[ $taxonomy ] = is_array( $terms ) ? array_map( 'intval', array_column( $terms, 'term_id' ) ) : array();
-			}
-
-			$matches = in_array( $term_id, $memberships[ $taxonomy ], true );
-			if ( ! $matches && 'product_cat' === $taxonomy && $rule['children'] ) {
-				$ancestors ??= $this->category_ancestors( $memberships[ $taxonomy ] );
-				$matches = isset( $ancestors[ $term_id ] );
-			}
-			if ( ! $matches || '' === $this->get_public_preview_url( $rule['image_id'] ) ) {
-				continue;
-			}
-
-			$term = $this->get_term( $taxonomy, $term_id );
-			if ( ! $term ) {
-				continue;
-			}
-
-			return array(
-				'key'      => $taxonomy . ':' . $term_id,
-				'image_id' => $rule['image_id'],
-				'label'    => $this->rule_label( $term ),
-			);
+		$addon = $this->sanitize_addon_result( apply_filters( 'hupci_imagen_por_defecto', null, $product ) );
+		if ( $addon ) {
+			return $addon;
 		}
 
 		$global_id = $settings['global_id'];
@@ -170,73 +136,39 @@ final class Placeholders {
 		return $this->images->get_preview_url( $image_id );
 	}
 
-	/**
-	 * Conserva el orden que se eligió en la configuración.
-	 */
 	public function normalize( array $input ): array {
-		$rules = array();
-		$seen  = array();
-		foreach ( (array) ( $input['rules'] ?? array() ) as $rule ) {
-			if ( ! is_array( $rule ) ) {
-				continue;
-			}
-
-			$taxonomy = $rule['taxonomy'] ?? '';
-			$term_id  = max( 0, (int) ( $rule['term_id'] ?? 0 ) );
-			$image_id = max( 0, (int) ( $rule['image_id'] ?? 0 ) );
-			if ( ! in_array( $taxonomy, self::TAXONOMIES, true ) || ! $term_id || ! $image_id ) {
-				continue;
-			}
-
-			$key = $taxonomy . ':' . $term_id;
-			if ( isset( $seen[ $key ] ) ) {
-				continue;
-			}
-
-			$seen[ $key ] = true;
-			$rules[] = array(
-				'taxonomy' => $taxonomy,
-				'term_id'  => $term_id,
-				'image_id' => $image_id,
-				'children' => 'product_cat' === $taxonomy && rest_sanitize_boolean( $rule['children'] ?? false ),
-			);
-		}
-
 		return array(
 			'enabled'   => rest_sanitize_boolean( $input['enabled'] ?? true ),
 			'global_id' => max( 0, (int) ( $input['global_id'] ?? 0 ) ),
-			'rules'     => $rules,
 		);
 	}
 
-	private function get_term( string $taxonomy, int $term_id ): ?\WP_Term {
-		if ( ! is_object_in_taxonomy( 'product', $taxonomy ) ) {
+	/**
+	 * Acepta del addon solo una imagen pública con clave y etiqueta válidas.
+	 * La clave «global» queda reservada para la imagen global.
+	 *
+	 * @return array{key:string,image_id:int,label:string}|null
+	 */
+	private function sanitize_addon_result( mixed $result ): ?array {
+		if ( ! is_array( $result ) ) {
 			return null;
 		}
 
-		$term = get_term( $term_id, $taxonomy );
-
-		return $term instanceof \WP_Term && $term->taxonomy === $taxonomy ? $term : null;
-	}
-
-	private function category_ancestors( array $ids ): array {
-		$ancestors = array();
-		foreach ( $ids as $id ) {
-			foreach ( get_ancestors( $id, 'product_cat', 'taxonomy' ) as $ancestor ) {
-				$ancestors[ $ancestor ] = true;
-			}
+		$key      = is_string( $result['key'] ?? null ) ? $result['key'] : '';
+		$image_id = is_int( $result['image_id'] ?? null ) ? $result['image_id'] : 0;
+		$label    = is_string( $result['label'] ?? null ) ? trim( wp_strip_all_tags( $result['label'] ) ) : '';
+		if ( 'global' === $key || strlen( $key ) > self::KEY_MAX || ! preg_match( self::KEY_PATTERN, $key ) || '' === $label ) {
+			return null;
 		}
 
-		return $ancestors;
-	}
+		if ( '' === $this->get_public_preview_url( $image_id ) ) {
+			return null;
+		}
 
-	private function rule_label( \WP_Term $term ): string {
-		$labels = array(
-			'product_cat'   => __( 'Categoría', 'hup-carga-imagenes-ecommerce' ),
-			'product_brand' => __( 'Marca', 'hup-carga-imagenes-ecommerce' ),
-			'product_tag'   => __( 'Etiqueta', 'hup-carga-imagenes-ecommerce' ),
+		return array(
+			'key'      => $key,
+			'image_id' => $image_id,
+			'label'    => $label,
 		);
-
-		return $labels[ $term->taxonomy ] . ' · ' . wp_strip_all_tags( $term->name );
 	}
 }

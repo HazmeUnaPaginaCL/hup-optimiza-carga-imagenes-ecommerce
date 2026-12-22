@@ -69,7 +69,7 @@ final class Page {
 				'desc'  => __( 'Usa fotos de tu equipo o de la biblioteca para completar el catálogo.', 'hup-carga-imagenes-ecommerce' ),
 			),
 			'por-defecto' => array(
-				'label' => __( 'Imágenes por defecto', 'hup-carga-imagenes-ecommerce' ),
+				'label' => __( 'Imagen por defecto', 'hup-carga-imagenes-ecommerce' ),
 				'icon'  => 'dashicons-format-gallery',
 				'desc'  => __( 'Lo que ve el cliente mientras un producto no tiene foto propia.', 'hup-carga-imagenes-ecommerce' ),
 			),
@@ -185,7 +185,6 @@ final class Page {
 			'placeholdersUrl'       => rest_url( $namespace . '/placeholders' ),
 			'previewUrl'            => rest_url( $namespace . '/placeholders/preview' ),
 			'productsUrl'           => rest_url( $namespace . '/placeholders/products' ),
-			'placeholderTaxonomies' => $this->placeholder_taxonomies(),
 			'placeholderLabels'     => $this->placeholder_labels(),
 			'canUseMedia'           => $can_use_media,
 			'maxUploadSize'         => $can_use_media ? wp_max_upload_size() : 0,
@@ -370,53 +369,17 @@ final class Page {
 		return is_readable( $path ) ? HUPCI_VERSION . '.' . filemtime( $path ) : HUPCI_VERSION;
 	}
 
-	private function placeholder_taxonomies(): array {
-		$labels = array(
-			'product_cat'   => __( 'Categoría', 'hup-carga-imagenes-ecommerce' ),
-			'product_brand' => __( 'Marca', 'hup-carga-imagenes-ecommerce' ),
-			'product_tag'   => __( 'Etiqueta', 'hup-carga-imagenes-ecommerce' ),
-		);
-		$groups = array();
-
-		foreach ( $labels as $taxonomy => $label ) {
-			$terms = $this->get_filter_terms( $taxonomy );
-			if ( ! $terms ) {
-				continue;
-			}
-
-			$groups[] = array(
-				'taxonomy' => $taxonomy,
-				'label'    => $label,
-				'terms'    => array_map(
-					static fn( \WP_Term $term ): array => array(
-						'id'   => (int) $term->term_id,
-						'name' => $term->name,
-					),
-					$terms
-				),
-			);
-		}
-
-		return $groups;
-	}
-
 	private function placeholder_labels(): array {
 		return array(
 			'loadError'      => __( 'No se pudo cargar la configuración.', 'hup-carga-imagenes-ecommerce' ),
-			'saveError'      => __( 'No se pudieron guardar las imágenes por defecto.', 'hup-carga-imagenes-ecommerce' ),
+			'saveError'      => __( 'No se pudo guardar la imagen por defecto.', 'hup-carga-imagenes-ecommerce' ),
 			'saving'         => __( 'Guardando…', 'hup-carga-imagenes-ecommerce' ),
 			'save'           => __( 'Guardar configuración', 'hup-carga-imagenes-ecommerce' ),
 			'saved'          => __( 'Cambios guardados.', 'hup-carga-imagenes-ecommerce' ),
 			'chooseImage'    => __( 'Elegir imagen por defecto', 'hup-carga-imagenes-ecommerce' ),
 			'useImage'       => __( 'Usar imagen', 'hup-carga-imagenes-ecommerce' ),
-			'chooseTerm'     => __( 'Selecciona un término', 'hup-carga-imagenes-ecommerce' ),
-			'missingTerm'    => __( 'Término no disponible', 'hup-carga-imagenes-ecommerce' ),
-			'incomplete'     => __( 'Selecciona un término y una imagen en cada regla.', 'hup-carga-imagenes-ecommerce' ),
-			'duplicate'      => __( 'Usa una sola regla por categoría, marca o etiqueta.', 'hup-carga-imagenes-ecommerce' ),
 			/* translators: %s: ID del adjunto de WordPress. */
 			'image'          => __( 'Imagen %s', 'hup-carga-imagenes-ecommerce' ),
-			/* translators: %s: posición de la regla. */
-			'rule'           => __( 'Regla %s', 'hup-carga-imagenes-ecommerce' ),
 			'noImage'        => __( 'Sin imagen seleccionada', 'hup-carga-imagenes-ecommerce' ),
 			'findProduct'    => __( 'Elige un producto', 'hup-carga-imagenes-ecommerce' ),
 			'noProducts'     => __( 'No se encontraron productos editables.', 'hup-carga-imagenes-ecommerce' ),

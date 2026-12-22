@@ -71,6 +71,25 @@ add_action(
 			}
 		);
 
+		// Regla mínima de imagen por defecto: los productos destacados sin foto
+		// usan la imagen de la opción hupciej_imagen_destacados.
+		add_filter(
+			'hupci_imagen_por_defecto',
+			static function ( ?array $resultado, WC_Product $product ): ?array {
+				$image_id = (int) get_option( 'hupciej_imagen_destacados', 0 );
+				if ( $resultado || ! $image_id || ! $product->is_featured() ) {
+					return $resultado;
+				}
+				return array(
+					'key'      => 'hupciej:destacados',
+					'image_id' => $image_id,
+					'label'    => 'Ejemplo · Destacados',
+				);
+			},
+			10,
+			2
+		);
+
 		add_action(
 			'hupci_admin_enqueue',
 			static function ( string $tab ): void {

@@ -1,6 +1,6 @@
 <?php
 /**
- * Configuración y vista previa de los marcadores del catálogo.
+ * Configuración y vista previa de la imagen por defecto del catálogo.
  *
  * @package HUP\CargaImagenes
  */
@@ -109,32 +109,6 @@ final class Placeholders {
 				'minimum'  => 0,
 				'required' => true,
 			),
-			'rules'     => array(
-				'type'     => 'array',
-				'required' => true,
-				'items'    => array(
-					'type'                 => 'object',
-					'additionalProperties' => false,
-					'properties'           => array(
-						'taxonomy' => array(
-							'type'     => 'string',
-							'enum'     => Rules::TAXONOMIES,
-							'required' => true,
-						),
-						'term_id'  => array(
-							'type'     => 'integer',
-							'minimum'  => 1,
-							'required' => true,
-						),
-						'image_id' => array(
-							'type'     => 'integer',
-							'minimum'  => 1,
-							'required' => true,
-						),
-						'children' => array( 'type' => 'boolean' ),
-					),
-				),
-			),
 		);
 	}
 
@@ -151,7 +125,6 @@ final class Placeholders {
 			array(
 				'enabled'   => $request['enabled'],
 				'global_id' => $request['global_id'],
-				'rules'     => $request['rules'],
 			)
 		);
 	}

@@ -1,7 +1,7 @@
 /**
  * HUP - Carga de Imágenes Ecommerce: lo que hup-ui no trae.
  *
- * Solo la disposición de la cuadrícula, la bandeja y las reglas. Botones,
+ * Solo la disposición de la cuadrícula, la bandeja y la imagen por defecto. Botones,
  * tarjetas, avisos, modal y campos vienen de hup-ui/hup-admin.css.
  */
 
@@ -371,8 +371,7 @@
 	color: var(--hup-primary);
 }
 
-.hupci-settings-fields,
-.hupci-placeholder-rules {
+.hupci-settings-fields {
 	display: grid;
 	gap: 16px;
 	min-width: 0;
@@ -381,35 +380,16 @@
 	border: 0;
 }
 
-.hupci-placeholder-rules {
-	list-style: none;
-}
-
-.hupci-placeholder-rules:empty,
 .hupci-settings [role="status"]:empty {
 	display: none;
 }
 
-.hupci-placeholder-rule {
-	display: grid;
-	gap: 12px;
-	margin: 0;
-	padding: 12px;
-	background: var(--hup-surface-2);
-	border-radius: var(--hup-radius-md);
-}
-
-.hupci-placeholder-rule-head,
 .hupci-settings-media,
 .hupci-settings-preview {
 	display: flex;
 	align-items: center;
 	flex-wrap: wrap;
 	gap: 8px 12px;
-}
-
-.hupci-placeholder-rule-head {
-	justify-content: space-between;
 }
 
 .hupci-settings-fields-row {

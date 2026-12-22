@@ -9,7 +9,7 @@ Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Fill in the missing main images of your WooCommerce products from one screen: pending grid, photo tray, SKU matching and default images.
+Fill in the missing main images of your WooCommerce products from one screen: pending grid, photo tray, SKU matching and a default image.
 
 == Description ==
 
@@ -39,10 +39,9 @@ The interface is in Spanish (Chile).
 
 * Undo an assignment for 30 minutes, as long as nobody changed that product image afterwards. The photo stays in the Media Library.
 
-= Default images =
+= Default image =
 
-* Show a default image to shoppers instead of the grey WooCommerce placeholder, with rules by category (optionally including subcategories), brand or tag, plus a global image.
-* The first matching rule wins and you choose the order.
+* Show a default image to shoppers instead of the grey WooCommerce placeholder on every product without its own photo.
 * Works on classic templates and on WooCommerce blocks (product image, product gallery).
 * The product keeps its pending status until it gets its own photo: real photos always win.
 * Preview which image any product will show before saving.
@@ -58,7 +57,7 @@ The interface is in Spanish (Chile).
 
 = For developers =
 
-The plugin offers PHP and JavaScript hooks so add-ons can add sections, product actions and tray sources, and reuse the assignment and undo logic from their own REST routes.
+The plugin offers PHP and JavaScript hooks so add-ons can add sections, product actions, tray sources and per-product default images, and reuse the assignment and undo logic from their own REST routes.
 
 == Installation ==
 
@@ -88,7 +87,7 @@ Its settings and temporary data are deleted. Assigned images stay on your produc
 
 1. Grid of products without an image, with the photo tray and coverage summary.
 2. Reviewing SKU matches before assigning.
-3. Default images with rules and a per-product preview.
+3. Default image with a per-product preview.
 
 == Changelog ==
 

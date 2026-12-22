@@ -11,20 +11,13 @@
 	const find = (name, root = panel) => root.querySelector('[data-hupci-placeholder-' + name + ']');
 	const fieldset = find('fields');
 	const enabled = find('enabled');
-	const ruleList = find('rules');
-	const ruleTemplate = find('rule-template');
-	const addTaxonomy = find('add-taxonomy');
-	const addRule = find('add');
 	const save = find('save');
 	const product = find('product');
 	const productSearch = find('product-search');
 	const preview = find('preview');
-	const groups = new Map(config.placeholderTaxonomies.map((group) => [group.taxonomy, group]));
-	const taxonomySequence = Array.from(groups.keys());
 	const images = new Map();
 
 	let globalId = 0;
-	let rows = [];
 	let loaded = false;
 	let loading = false;
 	let saving = false;
@@ -72,34 +65,6 @@
 		select.append(option);
 	}
 
-	function fillTaxonomy(select, value) {
-		select.replaceChildren();
-		for (const group of groups.values()) {
-			addOption(select, group.taxonomy, group.label);
-		}
-		if (value && !groups.has(value)) {
-			addOption(select, value, labels.missingTerm);
-		}
-		select.value = value;
-	}
-
-	function fillTerms(row) {
-		const select = find('rule-term', row.element);
-		const group = groups.get(row.rule.taxonomy);
-		select.replaceChildren();
-		addOption(select, 0, labels.chooseTerm);
-		for (const term of group?.terms || []) {
-			addOption(select, term.id, term.name);
-		}
-		if (row.rule.term_id && !(group?.terms || []).some((term) => term.id === row.rule.term_id)) {
-			addOption(select, row.rule.term_id, labels.missingTerm);
-		}
-		select.value = String(row.rule.term_id);
-		const isCategory = row.rule.taxonomy === 'product_cat';
-		find('rule-children-wrap', row.element).hidden = !isCategory;
-		find('rule-children', row.element).checked = isCategory && row.rule.children;
-	}
-
 	function displayImage(id, thumb, label) {
 		const image = images.get(id);
 		label.textContent = id ? (image?.title || format(labels.image, id)) : labels.noImage;
@@ -116,13 +81,8 @@
 		find('global-remove').hidden = !globalId;
 	}
 
-	function paintRule(row) {
-		displayImage(row.rule.image_id, find('rule-thumb', row.element), find('rule-image-label', row.element));
-	}
-
 	async function hydratePreviews() {
-		const ids = Array.from(new Set([globalId, ...rows.map(({ rule }) => rule.image_id)]))
-			.filter((id) => id && !images.has(id));
+		const ids = [globalId].filter((id) => id && !images.has(id));
 
 		for (let offset = 0; offset < ids.length; offset += 100) {
 			const batch = ids.slice(offset, offset + 100);
@@ -141,7 +101,6 @@
 		}
 
 		paintGlobal();
-		rows.forEach(paintRule);
 	}
 
 	function chooseImage(callback) {
@@ -191,108 +150,14 @@
 		invalidatePreview();
 	}
 
-	function updateOrder() {
-		rows.forEach((row, index) => {
-			find('rule-name', row.element).textContent = format(labels.rule, index + 1);
-			find('rule-up', row.element).disabled = index === 0;
-			find('rule-down', row.element).disabled = index === rows.length - 1;
-		});
-		addRule.disabled = rows.length >= 100 || !addTaxonomy.value;
-	}
-
-	function move(row, step) {
-		const index = rows.indexOf(row);
-		const destination = index + step;
-		if (destination < 0 || destination >= rows.length) {
-			return;
-		}
-		const neighbor = rows[destination].element;
-		ruleList.insertBefore(row.element, step < 0 ? neighbor : neighbor.nextElementSibling);
-		rows.splice(index, 1);
-		rows.splice(destination, 0, row);
-		updateOrder();
-		changed();
-		const control = find(step < 0 ? 'rule-up' : 'rule-down', row.element);
-		(control.disabled ? find('rule-taxonomy', row.element) : control).focus();
-	}
-
-	function createRow(rule) {
-		const element = ruleTemplate.content.firstElementChild.cloneNode(true);
-		const row = { rule: { ...rule }, element };
-		const taxonomy = find('rule-taxonomy', element);
-		const term = find('rule-term', element);
-		fillTaxonomy(taxonomy, rule.taxonomy);
-		fillTerms(row);
-		paintRule(row);
-
-		taxonomy.addEventListener('change', () => {
-			row.rule.taxonomy = taxonomy.value;
-			row.rule.term_id = 0;
-			row.rule.children = false;
-			fillTerms(row);
-			changed();
-		});
-		term.addEventListener('change', () => {
-			row.rule.term_id = Number(term.value);
-			changed();
-		});
-		find('rule-children', element).addEventListener('change', (event) => {
-			row.rule.children = event.target.checked;
-			changed();
-		});
-		find('rule-image', element).addEventListener('click', () => chooseImage((id) => {
-			row.rule.image_id = id;
-			paintRule(row);
-			changed();
-		}));
-		find('rule-up', element).addEventListener('click', () => move(row, -1));
-		find('rule-down', element).addEventListener('click', () => move(row, 1));
-		find('rule-remove', element).addEventListener('click', () => {
-			const index = rows.indexOf(row);
-			rows.splice(index, 1);
-			element.remove();
-			updateOrder();
-			changed();
-			const neighbor = rows[index] || rows[index - 1];
-			const focus = neighbor ? find('rule-remove', neighbor.element) : addRule;
-			(focus.disabled ? enabled : focus).focus();
-		});
-		return row;
-	}
-
-	function addNewRule() {
-		if (rows.length >= 100 || !addTaxonomy.value) {
-			return;
-		}
-
-		const taxonomy = addTaxonomy.value;
-		const row = createRow({ taxonomy, term_id: 0, image_id: 0, children: false });
-		const ranks = rows.map(({ rule }) => taxonomySequence.indexOf(rule.taxonomy));
-		const followsDefault = ranks.every((rank, index) => index === 0 || rank >= ranks[index - 1]);
-		const position = followsDefault ? ranks.findIndex((rank) => rank > taxonomySequence.indexOf(taxonomy)) : -1;
-		if (position < 0) {
-			rows.push(row);
-			ruleList.append(row.element);
-		} else {
-			ruleList.insertBefore(row.element, rows[position].element);
-			rows.splice(position, 0, row);
-		}
-		updateOrder();
-		changed();
-		find('rule-term', row.element).focus();
-	}
-
 	function draft() {
-		return { enabled: enabled.checked, global_id: globalId, rules: rows.map(({ rule }) => ({ ...rule })) };
+		return { enabled: enabled.checked, global_id: globalId };
 	}
 
 	function setSettings(settings) {
 		enabled.checked = settings.enabled;
 		globalId = settings.global_id;
-		rows = settings.rules.map(createRow);
-		ruleList.replaceChildren(...rows.map(({ element }) => element));
 		paintGlobal();
-		updateOrder();
 		void hydratePreviews();
 	}
 
@@ -323,15 +188,6 @@
 			return;
 		}
 		const settings = draft();
-		if (settings.rules.some(({ term_id, image_id }) => !term_id || !image_id)) {
-			statusError(labels.incomplete);
-			return;
-		}
-		const targets = new Set(settings.rules.map(({ taxonomy, term_id }) => taxonomy + ':' + term_id));
-		if (targets.size !== settings.rules.length) {
-			statusError(labels.duplicate);
-			return;
-		}
 
 		saving = true;
 		fieldset.disabled = true;
@@ -390,7 +246,6 @@
 		const controller = new window.AbortController();
 		previewController = controller;
 		const settings = draft();
-		settings.rules = settings.rules.filter(({ term_id, image_id }) => term_id && image_id);
 		find('preview-status').textContent = labels.previewLoading;
 		preview.disabled = true;
 		try {
@@ -424,13 +279,9 @@
 		}
 	}
 
-	fillTaxonomy(addTaxonomy, taxonomySequence[0] || '');
-	find('add-controls').hidden = !groups.size;
 	find('form').addEventListener('submit', saveSettings);
 	find('retry').addEventListener('click', loadSettings);
 	enabled.addEventListener('change', changed);
-	addRule.addEventListener('click', addNewRule);
-	addTaxonomy.addEventListener('change', updateOrder);
 	find('global-choose').addEventListener('click', () => chooseImage((id) => {
 		globalId = id;
 		paintGlobal();

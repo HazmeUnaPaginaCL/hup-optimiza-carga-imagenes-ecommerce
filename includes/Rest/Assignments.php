@@ -69,7 +69,7 @@ final class Assignments {
 						'type'      => 'string',
 						'default'   => '',
 						'maxLength' => 64,
-						'pattern'   => '^(?:own|default|native|rule:(?:global|(?:product_cat|product_brand|product_tag):[1-9][0-9]*))?$',
+						'pattern'   => '^(?:own|default|native|rule:[a-z0-9_-]+(?::[a-z0-9_-]+){0,3})?$',
 					),
 				),
 			)
