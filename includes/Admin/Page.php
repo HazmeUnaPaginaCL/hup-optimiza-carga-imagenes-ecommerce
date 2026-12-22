@@ -25,7 +25,7 @@ final class Page {
 	private const MAX_TABS   = 7;
 
 	public function __construct() {
-		// Prioridad alta para quedar siempre al final de Productos (debajo de Valoraciones) y antes del PRO del addon (9999).
+		// Registrar después de Valoraciones y antes de que el addon agregue su insignia (prioridad 9999).
 		add_action( 'admin_menu', array( $this, 'register_menu' ), 999 );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_filter( 'plugin_action_links_' . HUPCI_BASENAME, array( $this, 'action_links' ) );
