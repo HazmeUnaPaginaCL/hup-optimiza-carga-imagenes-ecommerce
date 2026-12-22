@@ -26,11 +26,13 @@ final class Referencias {
 	/**
 	 * Reescribe todas las referencias de un juego de archivos a otro.
 	 *
-	 * @param array<string,string> $pares ruta relativa vieja => ruta relativa nueva.
+	 * @param array<string,string> $pares  ruta relativa vieja => ruta relativa nueva.
+	 * @param bool                 $forzar true cuando el usuario lo pidió (reparar una referencia rota):
+	 *                                     no depende del ajuste ni del filtro.
 	 * @return int Filas cambiadas.
 	 */
-	public function reescribir( array $pares ): int {
-		if ( ! $this->ajustes->get( 'reescribir' ) ) {
+	public function reescribir( array $pares, bool $forzar = false ): int {
+		if ( ! $forzar && ! $this->ajustes->get( 'reescribir' ) ) {
 			return 0;
 		}
 
@@ -45,7 +47,66 @@ final class Referencias {
 
 		$nombres = array_values( array_unique( array_map( 'wp_basename', array_keys( $pares ) ) ) );
 
-		return $this->aplicar( self::mapa( $pares, wp_upload_dir()['baseurl'] ), $nombres );
+		return $this->aplicar( self::mapa( $pares, wp_upload_dir()['baseurl'] ), $nombres, $forzar );
+	}
+
+	/**
+	 * Cuáles de estos archivos se nombran en el contenido, los meta (salvo el
+	 * registro propio de cada adjunto) o las opciones. Antes de borrar una
+	 * miniatura: alguien pudo pegar su dirección a mano en una página.
+	 *
+	 * Una consulta fija por tabla y grupo de nombres (REGEXP con todos los
+	 * nombres del grupo); después se confirma en PHP cuál apareció.
+	 *
+	 * @param string[] $nombres Nombres de archivo, sin carpeta.
+	 * @return array<string,true> Nombres mencionados, en minúsculas.
+	 */
+	public static function mencionados( array $nombres ): array {
+		global $wpdb;
+
+		$nombres  = array_values( array_unique( array_filter( array_map( static fn( $n ): string => strtolower( wp_basename( (string) $n ) ), $nombres ) ) ) );
+		$hallados = array();
+		$sin_tr   = $wpdb->esc_like( '_transient_' ) . '%';
+		$sin_site = $wpdb->esc_like( '_site_transient_' ) . '%';
+
+		foreach ( array_chunk( $nombres, 150 ) as $grupo ) {
+			$formas = array();
+			foreach ( $grupo as $nombre ) {
+				$formas[ $nombre ] = array_unique( array( $nombre, strtolower( rawurlencode( $nombre ) ) ) );
+			}
+			$patron = implode(
+				'|',
+				array_map( static fn( string $f ): string => (string) preg_replace( '/[.+*?\[\]^$(){}|\\\\]/', '\\\\$0', $f ), array_merge( ...array_values( $formas ) ) )
+			);
+
+			$textos = array();
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.SlowDBQuery.slow_db_query_meta_value, WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- revisión puntual antes de borrar archivos; no hay API de WordPress para buscar dentro de valores.
+			foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT post_content, post_excerpt FROM {$wpdb->posts} WHERE post_content REGEXP %s OR post_excerpt REGEXP %s", $patron, $patron ), ARRAY_N ) as $fila ) {
+				$textos[] = implode( ' ', $fila );
+			}
+			$textos = array_merge(
+				$textos,
+				(array) $wpdb->get_col( $wpdb->prepare( "SELECT meta_value FROM {$wpdb->postmeta} WHERE meta_key NOT IN ('_wp_attached_file', '_wp_attachment_metadata', '_wp_attachment_backup_sizes') AND meta_value REGEXP %s", $patron ) ),
+				(array) $wpdb->get_col( $wpdb->prepare( "SELECT meta_value FROM {$wpdb->termmeta} WHERE meta_value REGEXP %s", $patron ) ),
+				(array) $wpdb->get_col( $wpdb->prepare( "SELECT meta_value FROM {$wpdb->usermeta} WHERE meta_value REGEXP %s", $patron ) ),
+				(array) $wpdb->get_col( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name NOT LIKE %s AND option_name NOT LIKE %s AND option_value REGEXP %s", $sin_tr, $sin_site, $patron ) )
+			);
+			// phpcs:enable
+
+			foreach ( $textos as $texto ) {
+				$texto = strtolower( (string) $texto );
+				foreach ( $formas as $nombre => $variantes ) {
+					foreach ( $variantes as $variante ) {
+						if ( str_contains( $texto, $variante ) ) {
+							$hallados[ $nombre ] = true;
+							break;
+						}
+					}
+				}
+			}
+		}
+
+		return $hallados;
 	}
 
 	/** Ruta relativa de $nombre en la misma carpeta que $relativa («2026/12/a.jpg» + «b.webp»). */
@@ -111,14 +172,14 @@ final class Referencias {
 	 * LIKE las pocas filas que nombran alguno de los archivos (una consulta fija
 	 * por nombre y tabla) y después reescribe cada fila una sola vez.
 	 */
-	private function aplicar( array $map, array $nombres ): int {
+	private function aplicar( array $map, array $nombres, bool $forzar = false ): int {
 		/**
 		 * Permite omitir la reescritura de referencias de una conversión.
 		 *
 		 * @param bool  $reescribir true para reescribir.
 		 * @param array $map        Reemplazos (viejo => nuevo).
 		 */
-		if ( ! apply_filters( 'hupci_webp_reescribir_referencias', true, $map ) ) {
+		if ( ! $forzar && ! apply_filters( 'hupci_webp_reescribir_referencias', true, $map ) ) {
 			return 0;
 		}
 

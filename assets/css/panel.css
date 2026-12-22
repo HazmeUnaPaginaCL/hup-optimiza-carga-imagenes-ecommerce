@@ -443,3 +443,38 @@
 	border: 1px solid var(--hup-border);
 	border-radius: var(--hup-radius-md);
 }
+
+/* Biblioteca e Historial */
+.hupci-bib .hup-hint:empty,
+.hupci-bib [role="status"]:empty {
+	display: none;
+}
+
+.hupci-bib-avance {
+	gap: 8px;
+}
+
+.hupci-bib-tabla {
+	max-height: 420px;
+	overflow-y: auto;
+}
+
+.hupci-bib-tabla thead th {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+}
+
+.hupci-bib .hup-input--sm.hupci-bib-nombre {
+	width: 140px;
+}
+
+.hupci-bib .hup-row .hup-select {
+	max-width: 280px;
+}
+
+@media (max-width: 600px) {
+	.hupci-bib .hup-row {
+		flex-wrap: wrap;
+	}
+}

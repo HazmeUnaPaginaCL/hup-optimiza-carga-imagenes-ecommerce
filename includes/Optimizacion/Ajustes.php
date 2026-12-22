@@ -116,6 +116,13 @@ final class Ajustes {
 		}
 	}
 
+	/** Espacio que liberó una limpieza (miniaturas, tamaños, copias): no pertenece a una imagen. */
+	public function sumar_limpieza( int $kb ): void {
+		if ( $kb > 0 ) {
+			update_option( self::AHORRO, $this->ahorro_kb() + $kb, false );
+		}
+	}
+
 	public function descontar_ahorro( int $id ): void {
 		$kb = (int) get_post_meta( $id, self::META_AHORRO, true );
 		if ( $kb > 0 ) {

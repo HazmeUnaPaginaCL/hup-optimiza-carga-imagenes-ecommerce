@@ -75,7 +75,8 @@ add_filter( 'hupci_admin_secciones', function ( array $secciones ) {
 } );
 ```
 
-Las secciones del addon van entre «Guía» y «Más de HUP». Las claves del
+Las secciones del addon van después de las del plugin, sobre el separador que
+precede a «Guía» y «Más de HUP». Las claves del
 plugin (`carga`, `por-defecto`, `optimizacion`, `guia`, `mas-de-hup`) no se pueden quitar ni
 cambiar. Máximo 7 secciones en total: el addon tiene 2 lugares.
 La URL de una sección es `HUP\CargaImagenes\Plugin::admin_url( 'clave' )`.
@@ -320,6 +321,28 @@ Todas piden `manage_woocommerce` + `upload_files`; las que tocan una imagen,
 | `/webp/excluir` | POST `id`, `excluir` | Marcar o desmarcar «No convertir» |
 | `/webp/vista-previa` | POST `calidad`, `id` (opcional) | WebP de prueba sin tocar la imagen |
 | `/webp/cola` | GET, POST `accion` | Estado o `iniciar` · `pausar` · `reanudar` · `cancelar` |
+
+Biblioteca (pestaña «Biblioteca» de «Optimización»). Leer el historial pide lo mismo que
+arriba; el resto pide además `edit_others_posts`, y los tamaños, también `manage_options`. Lo que recorre la biblioteca va por lotes con `despues_de` (cursor)
+y responde `fin`: el panel repite hasta terminar y lo puede detener.
+
+| Ruta | Método | Qué hace |
+|---|---|---|
+| `/biblioteca/inventario` | GET `nuevo` | Peso por formato y por tamaño, copias y espacio liberado (caché de 15 min) |
+| `/biblioteca/tamanos` | POST `desactivados`, `propios`, `maximo` | Tamaños que no se generan, propios y lado mayor al subir |
+| `/biblioteca/tamanos/vaciar` | POST `tamano`, `despues_de` | Borra los archivos de un tamaño desactivado (salta los que aparecen en el sitio) |
+| `/biblioteca/regenerar` | POST `despues_de` | Rehace miniaturas por lotes; no borra nada |
+| `/biblioteca/carpetas` | GET | Carpetas año/mes de la biblioteca |
+| `/biblioteca/huerfanas` | GET `carpeta` | Miniaturas que no son de ninguna imagen (`en_uso` si aparecen en el sitio) |
+| `/biblioteca/huerfanas/borrar` | POST `rutas` | Las vuelve a validar una por una y borra solo las sueltas y sin uso |
+| `/biblioteca/integridad` | GET `etapa`, `despues_de` | Problemas por etapa: `adjuntos` · `contenido` · `meta` · `otros` |
+| `/biblioteca/reparar` | POST `tipo`, `id`, `de`, `a` | Repara un problema de la revisión |
+| `/biblioteca/copias/borrar` | POST | Borra las copias de los originales |
+| `/biblioteca/historial` | GET `antes_de`, DELETE | Últimos movimientos (50 por página) o vaciarlo |
+
+El historial vive en la tabla `{prefijo}hupci_historial` (máximo 5.000 filas) y se llena
+con las acciones `hupci_webp_*`; el Pro puede sumar filas con
+`hupci()->optimizacion()->historial->anotar( $adjunto, $accion, $estado, $mensaje, $kb )`.
 
 ### WP-CLI
 

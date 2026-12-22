@@ -22,6 +22,11 @@ final class Modulo {
 	public readonly Convertidor $convertidor;
 	public readonly VistaPrevia $vista_previa;
 	public readonly Cola $cola;
+	public readonly Historial $historial;
+	public readonly Tamanos $tamanos;
+	public readonly Inventario $inventario;
+	public readonly Miniaturas $miniaturas;
+	public readonly Integridad $integridad;
 
 	public function __construct() {
 		$this->ajustes      = new Ajustes();
@@ -32,6 +37,11 @@ final class Modulo {
 		$this->convertidor  = new Convertidor( $this->ajustes, $this->calidad, $this->exclusiones, $this->respaldos, $this->referencias );
 		$this->vista_previa = new VistaPrevia( $this->convertidor );
 		$this->cola         = new Cola( $this->convertidor );
+		$this->historial    = new Historial();
+		$this->tamanos      = new Tamanos();
+		$this->inventario   = new Inventario();
+		$this->miniaturas   = new Miniaturas( $this->tamanos, $this->historial, $this->ajustes );
+		$this->integridad   = new Integridad( $this->miniaturas, $this->respaldos, $this->referencias, $this->historial );
 
 		new Subida( $this->ajustes, $this->calidad, $this->exclusiones, $this->respaldos, $this->convertidor );
 

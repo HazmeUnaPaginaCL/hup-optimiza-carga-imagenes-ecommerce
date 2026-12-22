@@ -26,6 +26,11 @@ function hupci_uninstall_site(): void {
 	wp_clear_scheduled_hook( 'hupci_webp_cola_paso' );
 	wp_clear_scheduled_hook( 'hupci_webp_limpieza' );
 
+	// Historial de la optimización (tabla propia). Los respaldos de originales
+	// (uploads/hupci-originales) NO se borran: son la única copia de esas fotos.
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- desinstalación: borra la tabla propia del plugin.
+	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}hupci_historial" );
+
 	$prefix   = $wpdb->esc_like( 'hupci_' ) . '%';
 	$patterns = array(
 		$prefix,

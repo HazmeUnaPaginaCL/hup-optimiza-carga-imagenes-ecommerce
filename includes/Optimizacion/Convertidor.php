@@ -277,15 +277,26 @@ final class Convertidor {
 			return $this->fallo( $id, new \WP_Error( 'hupci_webp_no_adjunto', __( 'La imagen ya no existe.', 'hup-optimiza-carga-imagenes-ecommerce' ), array( 'status' => 404 ) ) );
 		}
 
+		return self::con_candado( $id, fn() => $this->convertir_sin_bloqueo( $id ) );
+	}
+
+	/**
+	 * Ejecuta $tarea con el bloqueo de la imagen (MySQL GET_LOCK), para que la
+	 * cola, una conversión manual, una regeneración o una reparación nunca
+	 * trabajen sobre la misma imagen a la vez.
+	 *
+	 * @return mixed Lo que devuelva $tarea, o 409 `hupci_webp_ocupada`.
+	 */
+	public static function con_candado( int $id, callable $tarea ): mixed {
 		$candado = 'hupci_webp:' . md5( DB_NAME . ':' . $id );
 		global $wpdb;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- bloqueo de MySQL para que la cola y una conversión manual no procesen la misma imagen a la vez.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- bloqueo de MySQL por imagen; se libera solo si el proceso muere.
 		if ( '1' !== (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', $candado ) ) ) {
-			return new \WP_Error( 'hupci_webp_ocupada', __( 'Esta imagen ya se está convirtiendo.', 'hup-optimiza-carga-imagenes-ecommerce' ), array( 'status' => 409 ) );
+			return new \WP_Error( 'hupci_webp_ocupada', __( 'Esta imagen se está procesando en este momento. Inténtalo de nuevo en unos segundos.', 'hup-optimiza-carga-imagenes-ecommerce' ), array( 'status' => 409 ) );
 		}
 
 		try {
-			return $this->convertir_sin_bloqueo( $id );
+			return $tarea();
 		} finally {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- libera el bloqueo tomado arriba.
 			$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $candado ) );

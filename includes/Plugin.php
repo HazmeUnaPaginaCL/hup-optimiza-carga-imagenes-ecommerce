@@ -35,6 +35,7 @@ final class Plugin {
 		new Rest\Assignments( $this, $this->catalog );
 		new Rest\Placeholders( $this->catalog, $this->placeholders, $this->images );
 		new Rest\Optimizacion( $this->optimizacion );
+		new Rest\Biblioteca( $this->optimizacion );
 		new Storefront( $this->placeholders );
 
 		if ( is_admin() ) {
