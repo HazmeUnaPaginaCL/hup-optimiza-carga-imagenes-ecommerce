@@ -460,8 +460,10 @@
 		refreshPending(productId);
 		const result = await saving;
 		if (result && !result.record && !result.stale) {
-			// Sigue pendiente para volver a confirmarla, con el error a la vista.
+			// Sigue pendiente para volver a confirmarla, con el error a la vista. «Reintentar» vuelve a
+			// confirmar: el saveOne del error no podría, porque la foto de la bandeja queda tomada otra vez.
 			stage(item, image, usable?.state === 'ready' ? usable : null, true);
+			setError(rows.get(productId), result.message, () => confirmOne(productId));
 		}
 		return result;
 	}
