@@ -18,6 +18,7 @@
 
 # Instrucciones y notas de desarrollo
 .claude
+.superpowers
 .diseno-plugin
 CLAUDE.md
 TASKS.md

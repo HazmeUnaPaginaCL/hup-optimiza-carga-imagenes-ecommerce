@@ -28,6 +28,8 @@ The interface is in Spanish (Chile).
 * Drop photos from your computer, use the upload button or pick them from the Media Library.
 * Photos are uploaded to the Media Library with the standard WordPress uploader, two at a time.
 * Drag a photo onto a product, or select it and press "Asignar aquí". You can also drop a single file straight onto a product.
+* By default each photo waits on its product card until you confirm it (one by one or "Confirmar todas"), so you see exactly what you are about to save. Each user can switch to saving right away.
+* Everything saved during the visit is listed under "Cargadas en esta sesión", with a link to the product and its own Undo button.
 
 = SKU matching and bulk assignment =
 
@@ -37,7 +39,7 @@ The interface is in Spanish (Chile).
 
 = Undo =
 
-* Undo an assignment for 30 minutes, as long as nobody changed that product image afterwards. The photo stays in the Media Library.
+* Undo any assignment from the session list for 30 minutes, as long as nobody changed that product image afterwards. The photo stays in the Media Library.
 
 = Default image =
 
