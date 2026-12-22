@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class Pro {
 
-	/** Página del addon. Única fuente: la usa el botón de la tarjeta Free vs Pro. */
+	/** Página del addon. Única fuente: la usan la tarjeta Free vs Pro y los avisos de cada sección. */
 	public const URL = 'https://hazmeunapagina.cl/hup-carga-imagenes-ecommerce-pro';
 
 	/**
@@ -37,5 +37,35 @@ final class Pro {
 			'activo'   => $activo,
 			'licencia' => $activo && is_bool( $licencia ) ? $licencia : null,
 		);
+	}
+
+	/**
+	 * Avisos de lo que suma el Pro en una sección, como los módulos PRO del Kit:
+	 * una fila con descripción y «Ver versión Pro», sin controles deshabilitados.
+	 * Admin\Page solo los muestra mientras el Pro no está activo.
+	 *
+	 * @return array<int, array{title:string, desc:string}>
+	 */
+	public static function avisos( string $tab ): array {
+		$avisos = array(
+			'carga'       => array(
+				array(
+					'title' => __( 'Fotos desde internet', 'hup-carga-imagenes-ecommerce' ),
+					'desc'  => __( 'Busca la foto del producto en Google, pega la dirección de una imagen o arrástrala desde otra pestaña del navegador. Queda en tu biblioteca y lista en la bandeja.', 'hup-carga-imagenes-ecommerce' ),
+				),
+				array(
+					'title' => __( 'Imágenes de variaciones', 'hup-carga-imagenes-ecommerce' ),
+					'desc'  => __( 'Asigna una foto a cada variación de los productos variables (por ejemplo, cada color), con el mismo Deshacer.', 'hup-carga-imagenes-ecommerce' ),
+				),
+			),
+			'por-defecto' => array(
+				array(
+					'title' => __( 'Reglas por categoría, marca o etiqueta', 'hup-carga-imagenes-ecommerce' ),
+					'desc'  => __( 'Muestra una imagen distinta según la categoría (con sus subcategorías), la marca o la etiqueta del producto, en el orden que elijas.', 'hup-carga-imagenes-ecommerce' ),
+				),
+			),
+		);
+
+		return $avisos[ $tab ] ?? array();
 	}
 }

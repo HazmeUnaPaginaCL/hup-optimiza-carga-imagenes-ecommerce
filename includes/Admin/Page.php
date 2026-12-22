@@ -318,6 +318,11 @@ final class Page {
 				require HUPCI_PATH . 'templates/mas-de-hup.php';
 				break;
 		}
+
+		$avisos = $pro_active ? array() : Pro::avisos( $tab );
+		if ( $avisos ) {
+			require HUPCI_PATH . 'templates/avisos-pro.php';
+		}
 	}
 
 	/**

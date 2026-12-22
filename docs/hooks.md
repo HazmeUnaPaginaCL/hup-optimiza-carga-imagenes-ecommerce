@@ -50,7 +50,7 @@ provoca errores. `HUPCI_VERSION` también está disponible como constante.
 add_filter( 'hupci_pro_estado', fn () => array( 'activo' => true, 'licencia' => $licencia_ok ) );
 ```
 
-- `activo` (bool): el header pasa a «HUP - Carga de Imágenes Ecommerce Pro» con la insignia PRO,
+- `activo` (bool): oculta la tarjeta «Con la versión Pro» de las secciones y el header pasa a «HUP - Carga de Imágenes Ecommerce Pro» con la insignia PRO,
   y la tarjeta Free vs Pro de «Más de HUP» muestra «Incluido».
 - `licencia`: `true` → «Licencia activa»; `false` → «Sin licencia»; `null` → sin insignia
   (addon todavía sin sistema de licencias).
