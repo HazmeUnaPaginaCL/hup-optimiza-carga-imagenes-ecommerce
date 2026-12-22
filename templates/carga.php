@@ -154,9 +154,17 @@ defined( 'ABSPATH' ) || exit;
 						<strong data-hupci-active-title></strong>
 					</div>
 				</section>
-				<div class="hup-notice hup-notice--success hupci-undo" data-hupci-undo-panel hidden>
-					<p data-hupci-undo-status></p>
-					<button class="hup-btn hup-btn--secondary hup-btn--sm" type="button" data-hupci-undo><?php esc_html_e( 'Deshacer', 'hup-optimiza-carga-imagenes-ecommerce' ); ?></button>
+				<div class="hup-inline hupci-modo" data-hupci-modo <?php if ( ! $can_use_media ) { echo 'hidden'; } ?>>
+					<span class="hup-label" id="hupci-modo-label"><?php esc_html_e( 'Al soltar una foto', 'hup-optimiza-carga-imagenes-ecommerce' ); ?></span>
+					<div class="hup-seg" role="radiogroup" aria-labelledby="hupci-modo-label">
+						<label><input type="radio" name="hupci_modo_carga" value="confirmar"><span><?php esc_html_e( 'Pedir confirmación', 'hup-optimiza-carga-imagenes-ecommerce' ); ?></span></label>
+						<label><input type="radio" name="hupci_modo_carga" value="directo"><span><?php esc_html_e( 'Guardar al tiro', 'hup-optimiza-carga-imagenes-ecommerce' ); ?></span></label>
+					</div>
+				</div>
+				<div class="hup-notice hup-notice--warning hupci-pending-bar" data-hupci-pending-bar hidden>
+					<span class="dashicons dashicons-info" aria-hidden="true"></span>
+					<p data-hupci-pending-count></p>
+					<button class="hup-btn hup-btn--sm" type="button" data-hupci-confirm-all><?php esc_html_e( 'Confirmar todas', 'hup-optimiza-carga-imagenes-ecommerce' ); ?></button>
 				</div>
 			</div>
 
@@ -190,6 +198,29 @@ defined( 'ABSPATH' ) || exit;
 			</div>
 
 			<button class="hup-btn hup-btn--secondary hupci-load-more" id="hupci-load-more" type="button" hidden><?php esc_html_e( 'Cargar más', 'hup-optimiza-carga-imagenes-ecommerce' ); ?></button>
+
+			<section class="hup-card hupci-session" data-hupci-session aria-labelledby="hupci-session-title" hidden>
+				<div class="hup-card__head">
+					<h3 class="hup-card__title" id="hupci-session-title"><?php esc_html_e( 'Cargadas en esta sesión', 'hup-optimiza-carga-imagenes-ecommerce' ); ?></h3>
+					<span class="hup-badge" data-hupci-session-count>0</span>
+				</div>
+				<div class="hup-card__body">
+					<ul class="hupci-session-list" data-hupci-session-list></ul>
+				</div>
+			</section>
+			<template data-hupci-session-item>
+				<li class="hupci-session-item">
+					<img alt="" decoding="async" data-hupci-session-image hidden>
+					<div class="hupci-session-info">
+						<strong data-hupci-session-title></strong>
+						<span class="hup-hint" data-hupci-session-status></span>
+					</div>
+					<div class="hupci-session-actions">
+						<a class="hup-btn hup-btn--ghost hup-btn--sm" data-hupci-session-edit hidden><?php esc_html_e( 'Editar', 'hup-optimiza-carga-imagenes-ecommerce' ); ?></a>
+						<button class="hup-btn hup-btn--secondary hup-btn--sm" type="button" data-hupci-session-undo><?php esc_html_e( 'Deshacer', 'hup-optimiza-carga-imagenes-ecommerce' ); ?></button>
+					</div>
+				</li>
+			</template>
 		</div>
 	</div>
 
@@ -212,6 +243,10 @@ defined( 'ABSPATH' ) || exit;
 			<div class="hup-card__foot hupci-item-foot">
 				<button class="hup-btn" type="button" data-hupci-assign disabled <?php if ( ! $can_use_media ) { echo 'hidden'; } ?>><?php esc_html_e( 'Asignar aquí', 'hup-optimiza-carga-imagenes-ecommerce' ); ?></button>
 				<button class="hup-btn hup-btn--secondary" type="button" data-hupci-choose <?php disabled( ! $can_use_media ); ?>><?php esc_html_e( 'Elegir imagen', 'hup-optimiza-carga-imagenes-ecommerce' ); ?></button>
+				<div class="hup-inline hupci-item-pending" data-hupci-pending-actions hidden>
+					<button class="hup-btn" type="button" data-hupci-confirm><?php esc_html_e( 'Confirmar', 'hup-optimiza-carga-imagenes-ecommerce' ); ?></button>
+					<button class="hup-btn hup-btn--secondary" type="button" data-hupci-discard><?php esc_html_e( 'Quitar', 'hup-optimiza-carga-imagenes-ecommerce' ); ?></button>
+				</div>
 				<a class="hup-btn hup-btn--secondary" data-hupci-edit hidden><?php esc_html_e( 'Editar producto', 'hup-optimiza-carga-imagenes-ecommerce' ); ?></a>
 				<p class="hup-error" role="alert" data-hupci-item-error hidden></p>
 				<button class="hup-btn hup-btn--secondary hup-btn--sm" type="button" data-hupci-item-retry hidden><?php esc_html_e( 'Reintentar', 'hup-optimiza-carga-imagenes-ecommerce' ); ?></button>

@@ -760,11 +760,27 @@ final class Page {
 			'reviewBusy'              => __( 'Guardando asignaciones…', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			/* translators: %1$s: cantidad de éxitos. %2$s: cantidad de errores. */
 			'bulkCompleted'           => __( 'Asignaciones guardadas: %1$s. Errores: %2$s.', 'hup-optimiza-carga-imagenes-ecommerce' ),
-			/* translators: %1$s: cantidad de asignaciones revertidas. %2$s: cantidad de errores. */
-			'undoSummary'            => __( 'Asignaciones deshechas %1$s. Errores %2$s.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			'undoError'              => __( 'No se pudo deshacer la asignación.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			'undoSuccess'            => __( 'Asignación deshecha. La foto sigue en la biblioteca.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			'undoing'                => __( 'Deshaciendo…', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'pendingOne'             => __( '1 foto por confirmar. No se guarda en el producto hasta que la confirmes.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			/* translators: %s: cantidad de fotos. */
+			'pendingCount'           => __( '%s fotos por confirmar. No se guardan en los productos hasta que las confirmes.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'pendingLeave'           => __( 'Hay fotos sin confirmar. Si sales, no se guardarán en los productos.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			/* translators: %s: nombre del producto. */
+			'pendingFor'             => __( 'Foto puesta en %s. Falta confirmarla.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			/* translators: %s: nombre del producto. */
+			'confirmFor'             => __( 'Confirmar la foto de %s', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			/* translators: %s: nombre del producto. */
+			'discardFor'             => __( 'Quitar la foto de %s', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'trayPending'            => __( 'Puesta en un producto, sin confirmar', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'modeSaved'              => __( 'Preferencia guardada.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'modeError'              => __( 'No se pudo guardar la preferencia.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'sessionUndone'          => __( 'Deshecha. Volvió a pendientes.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			/* translators: %s: nombre del producto. */
+			'sessionUndoFor'         => __( 'Deshacer la foto de %s', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			/* translators: %s: nombre del producto. */
+			'sessionEditFor'         => __( 'Editar %s', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			'dropOne'                => __( 'Suelta una foto en el producto. Para subir varias, suéltalas en la bandeja.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			'trayChoose'             => __( 'Añadir fotos desde la biblioteca', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			'trayConfirm'            => __( 'Añadir a bandeja', 'hup-optimiza-carga-imagenes-ecommerce' ),

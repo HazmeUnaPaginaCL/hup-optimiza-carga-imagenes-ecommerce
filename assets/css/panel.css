@@ -194,13 +194,86 @@
 	overflow-wrap: anywhere;
 }
 
-.hupci-undo {
-	align-items: center;
-	justify-content: space-between;
+.hupci-modo {
+	gap: 8px 12px;
 	flex-wrap: wrap;
 }
 
-.hupci-undo p:empty,
+.hupci-pending-bar {
+	align-items: center;
+	flex-wrap: wrap;
+}
+
+.hupci-pending-bar p {
+	flex: 1;
+}
+
+/* Foto puesta en la tarjeta, esperando «Confirmar». */
+.hupci-item.is-pending {
+	border-color: var(--hup-primary);
+	box-shadow: 0 0 0 1px var(--hup-primary);
+}
+
+.hupci-item.is-pending .hupci-image-slot {
+	border-style: solid;
+	border-color: var(--hup-primary);
+}
+
+.hupci-item-pending {
+	gap: 8px;
+	width: 100%;
+}
+
+.hupci-session-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.hupci-session-item {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+	padding: 8px;
+	border: 1px solid var(--hup-border);
+	border-radius: var(--hup-radius-md);
+}
+
+.hupci-session-item img {
+	flex-shrink: 0;
+	width: 48px;
+	height: 48px;
+	object-fit: cover;
+	border-radius: var(--hup-radius-sm);
+}
+
+.hupci-session-info {
+	flex: 1 1 140px;
+	min-width: 0;
+}
+
+.hupci-session-info strong {
+	display: block;
+	overflow-wrap: anywhere;
+}
+
+.hupci-session-actions {
+	display: flex;
+	margin-left: auto;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.hupci-session-item.is-undone {
+	opacity: 0.6;
+}
+
+.hupci-session-info .hup-hint:empty,
 .hupci-review-body p:empty {
 	display: none;
 }

@@ -21,7 +21,11 @@
 	const sameImage = find('same-image');
 	const matchSku = find('match-sku');
 	const reviewDialog = find('review');
-	const undoPanel = find('undo-panel');
+	const pendingBar = find('pending-bar');
+	const confirmAllButton = find('confirm-all');
+	const modeBox = find('modo');
+	const sessionBox = find('session');
+	const sessionTemplate = workspace.querySelector('[data-hupci-session-item]');
 	const coveragePanel = find('coverage');
 	const canUseMedia = [true, 1, '1'].includes(config.canUseMedia);
 
@@ -29,7 +33,9 @@
 	const selectedIds = new Set();
 	const settledIds = new Set();
 	const lockedIds = new Set();
-	const history = [];
+	// Fotos puestas en una tarjeta que esperan «Confirmar» (modo confirmar): productId => { item, image, entry }.
+	const pending = new Map();
+	const session = [];
 	let filters = {};
 	let viewRevision = 0;
 	let nextCursor = 0;
@@ -38,7 +44,8 @@
 	let selectedTarget = null;
 	let matching = false;
 	let review = null;
-	let undoing = false;
+	let mode = config.modoCarga === 'directo' ? 'directo' : 'confirmar';
+	let confirmingAll = false;
 	let tray = null;
 	let coverageFilter = '';
 	let coverageRequest = null;
@@ -109,6 +116,10 @@
 				row.assign.disabled = !active || busy || row.readOnly;
 			}
 			row.choose.disabled = !canUseMedia || busy || row.readOnly;
+			if (row.confirm) {
+				row.confirm.disabled = busy;
+				row.discard.disabled = busy;
+			}
 			if (row.retryButton) {
 				row.retryButton.disabled = busy;
 			}
@@ -207,6 +218,7 @@
 			const result = await post(config.assignmentsUrl, { id: item.id, image_id: image.imageId }, labels.saveError);
 			const row = coverageFilter === 'own' ? null : rows.get(item.id);
 			const product = { ...item, id: Number(result.id) };
+			dropPending(product.id);
 			refreshCoverage();
 			settledIds.add(product.id);
 			if (row) {
@@ -216,6 +228,7 @@
 				record: {
 					product,
 					image: { ...image, url: image.url || result.image_url },
+					preview: result.image_url || image.url || '',
 					token: result.undo_token,
 					revision: row ? viewRevision : null,
 				},
@@ -238,23 +251,90 @@
 		}
 	}
 
+	// «Cargadas en esta sesión»: cada producto guardado, lo último primero, con su propio Deshacer.
 	function remember(records) {
-		const reversible = records.filter(({ token }) => token);
-		if (!reversible.length) {
+		if (!sessionBox) {
 			return;
 		}
-		history.push(reversible);
-		if (history.length > 20) {
-			history.shift();
+		for (const record of records) {
+			const view = sessionTemplate.content.firstElementChild.cloneNode(true);
+			const loaded = { record, view, busy: false, undone: false };
+			const image = find('session-image', view);
+			if (record.preview) {
+				image.src = record.preview;
+				image.hidden = false;
+			}
+			find('session-title', view).textContent = record.product.title;
+			const edit = find('session-edit', view);
+			if (config.editUrl) {
+				edit.href = config.editUrl.replace('__ID__', String(record.product.id));
+				edit.setAttribute('aria-label', format(labels.sessionEditFor, record.product.title));
+				edit.hidden = false;
+			}
+			const undo = find('session-undo', view);
+			undo.hidden = !record.token;
+			undo.setAttribute('aria-label', format(labels.sessionUndoFor, record.product.title));
+			undo.addEventListener('click', () => void undoOne(loaded));
+			session.unshift(loaded);
+			find('session-list', sessionBox).prepend(view);
 		}
-		refreshUndo(reversible.length === 1
-			? format(labels.saved, reversible[0].product.title)
-			: counts(reversible.length, 0));
+		updateSession();
 	}
 
-	async function assignOne(item, image, entry = null) {
-		if (lockedIds.has(item.id) || (entry && !tray.setAssigning(entry, true))) {
+	function updateSession() {
+		sessionBox.hidden = !session.length;
+		find('session-count', sessionBox).textContent = String(session.filter(({ undone }) => !undone).length);
+	}
+
+	async function undoOne(loaded) {
+		if (loaded.busy || loaded.undone) {
 			return;
+		}
+		const { record, view } = loaded;
+		const undo = find('session-undo', view);
+		const status = find('session-status', view);
+		loaded.busy = true;
+		undo.disabled = true;
+		status.textContent = labels.undoing;
+		try {
+			const product = await post(config.undoUrl, { id: record.product.id, token: record.token }, labels.undoError);
+			await restoreProduct(product, record);
+			tray?.addImages([record.image]);
+			loaded.undone = true;
+			view.classList.add('is-undone');
+			undo.hidden = true;
+			status.textContent = labels.sessionUndone;
+			if (coverageFilter === 'own') {
+				resetGrid();
+			}
+			refreshCoverage();
+			announce(labels.undoSuccess);
+		} catch (error) {
+			status.textContent = error.code ? error.message : labels.undoError;
+			// Un conflicto (el producto cambió después) no se arregla reintentando.
+			undo.hidden = error.code === 'hupci_undo_conflict';
+			undo.disabled = false;
+		} finally {
+			loaded.busy = false;
+			updateSession();
+			updateControls();
+			updateGridStatus();
+		}
+	}
+
+	// Soltar, «Elegir» y «Asignar aquí» llegan aquí: en modo confirmar la foto solo se pone en la tarjeta.
+	function assignOne(item, image, entry = null) {
+		const row = rows.get(item.id);
+		if (mode === 'confirmar' && !row?.readOnly) {
+			stage(item, image, entry);
+			return;
+		}
+		void saveOne(item, image, entry);
+	}
+
+	async function saveOne(item, image, entry = null, quiet = false) {
+		if (lockedIds.has(item.id) || (entry && !tray.setAssigning(entry, true))) {
+			return null;
 		}
 
 		let result;
@@ -273,11 +353,146 @@
 			if (coverageFilter === 'own') {
 				resetGrid();
 			}
-			window.HUP.toast(format(labels.saved, item.title));
+			if (!quiet) {
+				window.HUP.toast(format(labels.saved, item.title));
+			}
 		} else if (result.stale) {
-			window.HUP.toast(result.message, 'error');
+			if (!quiet) {
+				window.HUP.toast(result.message, 'error');
+			}
 		} else {
-			setError(rows.get(item.id), result.message, () => assignOne(item, image, entry?.state === 'ready' ? entry : null));
+			setError(rows.get(item.id), result.message, () => saveOne(item, image, entry?.state === 'ready' ? entry : null));
+		}
+		return result;
+	}
+
+	function announce(message) {
+		const live = find('live');
+		if (live) {
+			live.textContent = message;
+		}
+	}
+
+	function paintPending(row) {
+		const waiting = pending.get(row.item.id);
+		row.card.classList.toggle('is-pending', Boolean(waiting));
+		if (!row.pendingActions) {
+			return;
+		}
+		row.pendingActions.hidden = !waiting;
+		if (row.assign) {
+			row.assign.hidden = Boolean(waiting) || !canUseMedia;
+		}
+		row.choose.hidden = Boolean(waiting);
+		const image = find('image', row.card);
+		if (waiting) {
+			image.hidden = !waiting.image.url;
+			if (waiting.image.url) {
+				image.src = waiting.image.url;
+			}
+			find('empty-image', row.card).hidden = Boolean(waiting.image.url);
+		} else if (!lockedIds.has(row.item.id)) {
+			// Mientras se guarda, la foto se queda a la vista; removeCard la reemplaza al terminar.
+			image.hidden = true;
+			image.removeAttribute('src');
+			find('empty-image', row.card).hidden = false;
+		}
+	}
+
+	function updatePendingBar() {
+		if (!pendingBar) {
+			return;
+		}
+		pendingBar.hidden = !pending.size;
+		find('pending-count', pendingBar).textContent = pending.size === 1 ? labels.pendingOne : format(labels.pendingCount, pending.size);
+		confirmAllButton.disabled = confirmingAll;
+	}
+
+	function refreshPending(productId) {
+		const row = rows.get(productId);
+		if (row) {
+			paintPending(row);
+		}
+		updatePendingBar();
+		updateControls();
+	}
+
+	function stage(item, image, entry = null, keepError = false) {
+		if (lockedIds.has(item.id) || (entry && !tray.setAssigning(entry, true, labels.trayPending))) {
+			return;
+		}
+		const previous = pending.get(item.id);
+		if (previous?.entry && previous.entry !== entry) {
+			tray.setAssigning(previous.entry, false);
+		}
+		pending.set(item.id, { item, image, entry });
+		if (!keepError) {
+			setError(rows.get(item.id), '');
+		}
+		refreshPending(item.id);
+		announce(format(labels.pendingFor, item.title));
+	}
+
+	// Saca la foto de la tarjeta sin guardar; la de la bandeja vuelve a quedar libre.
+	function dropPending(productId, repaint = true) {
+		const waiting = pending.get(productId);
+		if (!waiting) {
+			return null;
+		}
+		pending.delete(productId);
+		if (waiting.entry) {
+			tray.setAssigning(waiting.entry, false);
+		}
+		if (repaint) {
+			refreshPending(productId);
+		}
+		return waiting;
+	}
+
+	async function confirmOne(productId, quiet = false) {
+		if (lockedIds.has(productId) || !pending.has(productId)) {
+			return null;
+		}
+		// Sin repintar todavía: así la foto no parpadea antes de que saveOne bloquee el producto.
+		const { item, image, entry } = dropPending(productId, false);
+		const usable = entry?.state === 'ready' ? entry : null;
+		const saving = saveOne(item, image, usable, quiet);
+		refreshPending(productId);
+		const result = await saving;
+		if (result && !result.record && !result.stale) {
+			// Sigue pendiente para volver a confirmarla, con el error a la vista.
+			stage(item, image, usable?.state === 'ready' ? usable : null, true);
+		}
+		return result;
+	}
+
+	async function confirmAll() {
+		if (confirmingAll || !pending.size) {
+			return;
+		}
+		confirmingAll = true;
+		updatePendingBar();
+		const results = await runLimited(Array.from(pending.keys()), (productId) => confirmOne(productId, true));
+		confirmingAll = false;
+		updatePendingBar();
+		const saved = results.filter((result) => result?.record).length;
+		const summary = counts(saved, results.length - saved);
+		announce(summary);
+		window.HUP.toast(summary, saved === results.length ? undefined : 'error');
+	}
+
+	async function saveMode(value) {
+		const previous = mode;
+		mode = value === 'directo' ? 'directo' : 'confirmar';
+		try {
+			await post(config.preferenciasUrl, { modo_carga: mode }, labels.modeError);
+			window.HUP.toast(labels.modeSaved);
+		} catch (error) {
+			mode = previous;
+			for (const radio of modeBox.querySelectorAll('input[name="hupci_modo_carga"]')) {
+				radio.checked = radio.value === mode;
+			}
+			window.HUP.toast(error.message || labels.modeError, 'error');
 		}
 	}
 
@@ -405,9 +620,18 @@
 			assign: find('assign', card),
 			select: find('select-target', card),
 			retryButton: find('item-retry', card),
+			pendingActions: find('pending-actions', card),
+			confirm: find('confirm', card),
+			discard: find('discard', card),
 			retry: null,
 			readOnly,
 		};
+		if (row.confirm) {
+			row.confirm.setAttribute('aria-label', format(labels.confirmFor, item.title));
+			row.discard.setAttribute('aria-label', format(labels.discardFor, item.title));
+			row.confirm.addEventListener('click', () => void confirmOne(item.id));
+			row.discard.addEventListener('click', () => dropPending(item.id));
+		}
 		row.choose.setAttribute('aria-label', format(labels.chooseFor, item.title));
 		row.choose.addEventListener('click', () => chooseImage(item));
 		if (row.assign) {
@@ -441,6 +665,9 @@
 		const sibling = cards.find((existing) => Number(existing.dataset.hupciProductId) > item.id);
 		grid.insertBefore(card, sibling || null);
 		rows.set(item.id, row);
+		if (pending.has(item.id)) {
+			paintPending(row);
+		}
 		/**
 		 * Se dibujó la tarjeta de un producto. Los addons agregan aquí sus acciones.
 		 *
@@ -656,15 +883,6 @@
 		coverageTimer = window.setTimeout(loadCoverage, 180);
 	}
 
-	function refreshUndo(message = '') {
-		const button = find('undo', undoPanel);
-		const status = find('undo-status', undoPanel);
-		undoPanel.hidden = !history.length && !message;
-		button.hidden = !history.length;
-		button.disabled = undoing;
-		status.textContent = message;
-	}
-
 	async function restoreProduct(product, record) {
 		settledIds.delete(product.id);
 		if (coverageFilter === 'own') {
@@ -702,45 +920,6 @@
 		};
 		await Promise.all(Array.from({ length: Math.min(2, items.length) }, worker));
 		return results;
-	}
-
-	async function undoLast() {
-		if (undoing || !history.length) {
-			return;
-		}
-		undoing = true;
-		const records = history.pop();
-		const position = history.length;
-		refreshUndo(labels.undoing);
-		const results = await runLimited(records, async (record) => {
-			try {
-				const product = await post(config.undoUrl, { id: record.product.id, token: record.token }, labels.undoError);
-				await restoreProduct(product, record);
-				tray.addImages([record.image]);
-				return true;
-			} catch (error) {
-				return error.code === 'hupci_undo_conflict' ? false : record;
-			}
-		});
-		const retryable = results.filter((result) => typeof result === 'object');
-		if (retryable.length) {
-			history.splice(position, 0, retryable);
-		}
-		undoing = false;
-
-		const successes = results.filter((result) => result === true).length;
-		if (successes) {
-			if (coverageFilter === 'own') {
-				resetGrid();
-			}
-			refreshCoverage();
-		}
-		const message = successes === 1 && results.length === 1
-			? labels.undoSuccess
-			: (successes ? counts(successes, results.length - successes, labels.undoSummary) : labels.undoError);
-		refreshUndo(message);
-		updateControls();
-		updateGridStatus();
 	}
 
 	function updateReviewControls() {
@@ -948,7 +1127,21 @@
 				event.preventDefault();
 			}
 		});
-		find('undo', undoPanel)?.addEventListener('click', undoLast);
+		confirmAllButton?.addEventListener('click', () => void confirmAll());
+		for (const radio of modeBox?.querySelectorAll('input[name="hupci_modo_carga"]') || []) {
+			radio.checked = radio.value === mode;
+			radio.addEventListener('change', () => {
+				if (radio.checked) {
+					void saveMode(radio.value);
+				}
+			});
+		}
+		window.addEventListener('beforeunload', (event) => {
+			if (pending.size) {
+				event.preventDefault();
+				event.returnValue = labels.pendingLeave;
+			}
+		});
 		// Un archivo soltado fuera de un destino válido no abre otra página.
 		const stopFileNavigation = (event) => {
 			if (event.dataTransfer && Array.from(event.dataTransfer.types).includes('Files')) {

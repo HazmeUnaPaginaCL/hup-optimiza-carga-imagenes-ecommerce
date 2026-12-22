@@ -70,7 +70,7 @@
 				queued: labels.trayQueued,
 				uploading: labels.trayUploading,
 				ready: entry.url ? labels.trayReady : labels.trayPreviewUnavailable,
-				assigning: labels.trayAssigning,
+				assigning: entry.note || labels.trayAssigning,
 				error: entry.error,
 			};
 			status.textContent = statusLabels[entry.state];
@@ -363,11 +363,13 @@
 			return canDrag(dataTransfer) && dataTransfer.getData(dragType) === String(dragging.key) ? dragging : null;
 		}
 
-		function setAssigning(entry, assigning) {
+		// note: texto que muestra la bandeja mientras la foto está tomada (por defecto «Guardando asignación…»).
+		function setAssigning(entry, assigning, note = '') {
 			if (!present(entry) || entry.state !== (assigning ? 'ready' : 'assigning')) {
 				return false;
 			}
 			entry.state = assigning ? 'assigning' : 'ready';
+			entry.note = assigning ? note : '';
 			render(entry);
 			notify();
 			return true;
