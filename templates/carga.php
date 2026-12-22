@@ -2,8 +2,8 @@
 /**
  * Sección «Carga de imágenes»: cobertura, bandeja y cuadrícula de pendientes.
  *
- * Variables: $can_use_media, $categories, $brands, $statuses y $tray_sources
- * (Admin\Page::render_section).
+ * Variables: $can_use_media, $categories, $brands, $statuses, $tray_sources y
+ * $por_pagina (Admin\Page::render_section).
  *
  * @package HUP\CargaImagenes
  */
@@ -52,6 +52,14 @@ defined( 'ABSPATH' ) || exit;
 					<option value=""><?php esc_html_e( 'Todos', 'hup-optimiza-carga-imagenes-ecommerce' ); ?></option>
 					<?php foreach ( $statuses as $hupci_status ) : ?>
 						<option value="<?php echo esc_attr( $hupci_status->name ); ?>"><?php echo esc_html( $hupci_status->label ); ?></option>
+					<?php endforeach; ?>
+				</select>
+			</label>
+			<label class="hup-field hup-field--stacked">
+				<span class="hup-label"><?php esc_html_e( 'Por página', 'hup-optimiza-carga-imagenes-ecommerce' ); ?></span>
+				<select class="hup-select" name="per_page" data-hupci-per-page>
+					<?php foreach ( \HUP\CargaImagenes\Catalog::PAGE_SIZES as $hupci_size ) : ?>
+						<option value="<?php echo esc_attr( (string) $hupci_size ); ?>" <?php selected( $por_pagina, $hupci_size ); ?>><?php echo esc_html( number_format_i18n( $hupci_size ) ); ?></option>
 					<?php endforeach; ?>
 				</select>
 			</label>

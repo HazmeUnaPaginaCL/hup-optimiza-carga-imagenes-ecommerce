@@ -24,6 +24,7 @@
 	const pendingBar = find('pending-bar');
 	const confirmAllButton = find('confirm-all');
 	const modeBox = find('modo');
+	const perPage = find('per-page');
 	const sessionBox = find('session');
 	const sessionTemplate = workspace.querySelector('[data-hupci-session-item]');
 	const coveragePanel = find('coverage');
@@ -481,6 +482,15 @@
 		const summary = counts(saved, results.length - saved);
 		announce(summary);
 		window.HUP.toast(summary, saved === results.length ? undefined : 'error');
+	}
+
+	// La cantidad ya viaja con los filtros (name="per_page"); aquí solo se recuerda para la próxima visita.
+	async function savePerPage() {
+		try {
+			await post(config.preferenciasUrl, { por_pagina: Number(perPage.value) }, labels.modeError);
+		} catch (error) {
+			window.HUP.toast(error.message || labels.modeError, 'error');
+		}
 	}
 
 	async function saveMode(value) {
@@ -1164,6 +1174,9 @@
 		find('coverage-retry', coveragePanel)?.addEventListener('click', refreshCoverage);
 		refreshCoverage();
 	}
+	perPage?.addEventListener('change', () => void savePerPage());
+	// La primera página ya respeta lo que dejó el usuario en «Mostrar».
+	filters = filtersForm ? Object.fromEntries(new window.FormData(filtersForm)) : {};
 	loadMore.addEventListener('click', loadPage);
 	find('retry', loadError).addEventListener('click', loadPage);
 	updateControls();

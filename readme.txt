@@ -21,7 +21,7 @@ The interface is in Spanish (Chile).
 
 * Lists the products you can edit that have no main image, or whose image was deleted or is no longer an image.
 * Filters by name or SKU, category, brand and status.
-* Loads 24 products at a time, so it stays fast on large catalogs.
+* Loads 12 products at a time by default, with a "Cargar más" button, so it stays fast on large catalogs. Each user can switch to 24 or 48 per page.
 
 = Photo tray =
 

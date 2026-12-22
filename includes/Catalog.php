@@ -11,10 +11,15 @@ defined( 'ABSPATH' ) || exit;
 
 final class Catalog {
 
-	private const PAGE_SIZE = 24;
+	/** Productos por página de la cuadrícula: el primero es el de por defecto. */
+	public const PAGE_SIZES = array( 12, 24, 48 );
 	private const SCAN_SIZE = 150;
 	private const SKU_SCAN_SIZE = 3000;
 	private const MAX_FILENAME_PARTS = 10;
+
+	public static function tamano_pagina( int $value ): int {
+		return in_array( $value, self::PAGE_SIZES, true ) ? $value : self::PAGE_SIZES[0];
+	}
 
 	private Images $images;
 	private Placeholders $placeholders;
@@ -51,14 +56,15 @@ final class Catalog {
 	 *
 	 * @return array{items: array, next_cursor: int|null}
 	 */
-	public function get_pending( int $after, array $filters = array(), string $coverage = '' ): array {
+	public function get_pending( int $after, array $filters = array(), string $coverage = '', int $per_page = 0 ): array {
+		$per_page = self::tamano_pagina( $per_page );
 		$items  = array();
 		$cursor = $after;
 		$tested = 0;
 		$settings = '' !== $coverage ? $this->placeholders->get_settings() : array();
 
 		foreach ( $this->query_candidates( $after, $filters ) as $post ) {
-			if ( self::SCAN_SIZE === $tested || self::PAGE_SIZE === count( $items ) ) {
+			if ( self::SCAN_SIZE === $tested || $per_page === count( $items ) ) {
 				return array(
 					'items'       => $items,
 					'next_cursor' => $cursor,

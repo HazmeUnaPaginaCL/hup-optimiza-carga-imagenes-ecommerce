@@ -66,6 +66,11 @@ final class Assignments {
 				'callback'            => array( $this, 'get_pending' ),
 				'permission_callback' => array( $this, 'can_use_panel' ),
 				'args'                => $catalog_filters + array(
+					'per_page' => array(
+						'type'    => 'integer',
+						'enum'    => Catalog::PAGE_SIZES,
+						'default' => Catalog::PAGE_SIZES[0],
+					),
 					'coverage' => array(
 						'type'      => 'string',
 						'default'   => '',
@@ -126,11 +131,15 @@ final class Assignments {
 				'methods'             => \WP_REST_Server::CREATABLE,
 				'callback'            => array( $this, 'save_preferences' ),
 				'permission_callback' => array( $this, 'can_use_panel' ),
+				// Se guarda lo que venga: una preferencia por vez o las dos.
 				'args'                => array(
 					'modo_carga' => array(
-						'required' => true,
-						'type'     => 'string',
-						'enum'     => Preferencias::MODOS,
+						'type' => 'string',
+						'enum' => Preferencias::MODOS,
+					),
+					'por_pagina' => array(
+						'type' => 'integer',
+						'enum' => Catalog::PAGE_SIZES,
 					),
 				),
 			)
@@ -167,7 +176,7 @@ final class Assignments {
 	}
 
 	public function get_pending( \WP_REST_Request $request ): array {
-		return $this->content->get_pending( (int) $request['after'], $this->get_catalog_filters( $request ), (string) $request['coverage'] );
+		return $this->content->get_pending( (int) $request['after'], $this->get_catalog_filters( $request ), (string) $request['coverage'], (int) $request['per_page'] );
 	}
 
 	public function get_coverage( \WP_REST_Request $request ): array {
@@ -199,8 +208,26 @@ final class Assignments {
 	}
 
 	public function save_preferences( \WP_REST_Request $request ): array|\WP_Error {
-		$modo = Preferencias::guardar_modo_carga( get_current_user_id(), (string) $request['modo_carga'] );
+		$user = get_current_user_id();
+		if ( null === $request['modo_carga'] && null === $request['por_pagina'] ) {
+			return new \WP_Error( 'hupci_sin_preferencias', __( 'No llegó ninguna preferencia para guardar.', 'hup-optimiza-carga-imagenes-ecommerce' ), array( 'status' => 400 ) );
+		}
+		if ( null !== $request['modo_carga'] ) {
+			$modo = Preferencias::guardar_modo_carga( $user, (string) $request['modo_carga'] );
+			if ( is_wp_error( $modo ) ) {
+				return $modo;
+			}
+		}
+		if ( null !== $request['por_pagina'] ) {
+			$cantidad = Preferencias::guardar_por_pagina( $user, (int) $request['por_pagina'] );
+			if ( is_wp_error( $cantidad ) ) {
+				return $cantidad;
+			}
+		}
 
-		return is_wp_error( $modo ) ? $modo : array( 'modo_carga' => $modo );
+		return array(
+			'modo_carga' => Preferencias::modo_carga( $user ),
+			'por_pagina' => Preferencias::por_pagina( $user ),
+		);
 	}
 }

@@ -122,9 +122,10 @@ claves propias (`miAddon…`). Para datos grandes, mejor tu propio
 `wp_add_inline_script`.
 
 Claves de la carga que puede leer un addon: `modoCarga` (`'confirmar'` o
-`'directo'`, preferencia de cada usuario guardada en el user meta
-`hupci_modo_carga` con `POST hupci/v1/preferencias` y `{ modo_carga }`) y
-`editUrl` (`post.php?post=__ID__&action=edit`). En modo `'confirmar'` la foto
+`'directo'`, user meta `hupci_modo_carga`), `porPagina` (12, 24 o 48; user meta
+`hupci_por_pagina`; `/pending` lo recibe como `per_page`) y `editUrl`
+(`post.php?post=__ID__&action=edit`). Las dos preferencias se guardan con
+`POST hupci/v1/preferencias` y `{ modo_carga }`, `{ por_pagina }` o ambas. En modo `'confirmar'` la foto
 soltada en una tarjeta no se guarda hasta «Confirmar»; mientras espera, la
 tarjeta lleva la clase `is-pending` y la foto de la bandeja queda tomada.
 

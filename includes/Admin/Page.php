@@ -241,6 +241,7 @@ final class Page {
 			'undoUrl'               => rest_url( $namespace . '/assignments/undo' ),
 			'preferenciasUrl'       => rest_url( $namespace . '/preferencias' ),
 			'modoCarga'             => \HUP\CargaImagenes\Preferencias::modo_carga( get_current_user_id() ),
+			'porPagina'             => \HUP\CargaImagenes\Preferencias::por_pagina( get_current_user_id() ),
 			'editUrl'               => admin_url( 'post.php?post=__ID__&action=edit' ),
 			'skuUrl'                => rest_url( $namespace . '/sku-matches' ),
 			'uploadUrl'             => rest_url( 'wp/v2/media' ),
@@ -395,6 +396,7 @@ final class Page {
 				$brands     = $this->get_filter_terms( 'product_brand' );
 				$statuses     = get_post_stati( array( 'internal' => false ), 'objects' );
 				$tray_sources = $this->tray_sources();
+				$por_pagina   = \HUP\CargaImagenes\Preferencias::por_pagina( get_current_user_id() );
 				require HUPCI_PATH . 'templates/carga.php';
 				break;
 			case 'por-defecto':

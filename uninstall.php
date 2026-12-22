@@ -55,6 +55,7 @@ function hupci_uninstall_site(): void {
 
 // Preferencias por usuario: usermeta es una sola tabla aunque sea multisitio.
 delete_metadata( 'user', 0, 'hupci_modo_carga', '', true );
+delete_metadata( 'user', 0, 'hupci_por_pagina', '', true );
 
 if ( is_multisite() ) {
 	foreach ( get_sites( array( 'fields' => 'ids', 'number' => 0 ) ) as $hupci_site_id ) {
