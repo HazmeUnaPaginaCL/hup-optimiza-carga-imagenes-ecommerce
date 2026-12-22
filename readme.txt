@@ -1,6 +1,6 @@
 === HUP - Optimiza y Carga Imágenes Ecommerce ===
 Contributors: hazmeunapagina
-Tags: woocommerce, product images, bulk upload, sku, placeholder
+Tags: woocommerce, product images, webp, image optimization, sku
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.2
@@ -9,11 +9,11 @@ Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Fill in the missing main images of your WooCommerce products from one screen: pending grid, photo tray, SKU matching and a default image.
+Complete missing WooCommerce product images from one screen and optimize JPG/PNG images to WebP with backups, library tools and history.
 
 == Description ==
 
-Catalogs grow faster than photos. HUP - Optimiza y Carga Imágenes Ecommerce lists every product that has no usable main image and lets you complete them in a single screen, without opening each product.
+Catalogs grow faster than photos, and heavy images slow down your store. HUP - Optimiza y Carga Imágenes Ecommerce lists every product without a usable main image so you can complete them in one screen, and converts your JPG and PNG images to WebP right on your server.
 
 The interface is in Spanish (Chile).
 
@@ -50,14 +50,33 @@ The interface is in Spanish (Chile).
 
 * See how many filtered products have their own photo, a default image or the WooCommerce placeholder, and open each group.
 
+= WebP optimization =
+
+* Converts JPG and PNG images to WebP locally using GD or Imagick (optional AVIF copy when supported by your server).
+* Bulk conversion runs in a background queue with pause, resume and cancel.
+* Automatic conversion on upload is **off by default** until you enable it.
+* Test quality on a single image before converting, compare file sizes, exclude specific images or filename patterns, and skip conversions that end up larger than the original.
+* Keeps backups of original files in `uploads/hupci-originales` (enabled by default) so you can revert to JPG or PNG. If a backup fails to save, the original is not replaced.
+* Rewrites old image URLs in post content, metadata and options when converting, and detects conflicts if the WebP Image Converter plugin is active.
+* Works from the Media Library (format badge, filter, row action and bulk action) and via WP-CLI (`wp hupci webp`).
+
+= Library tools and history =
+
+* Measure library weight by format and image size (cached for 15 minutes).
+* Disable unused image sizes, add custom sizes and adjust the maximum upload dimension (requires `manage_options`).
+* Regenerate thumbnails in batches without deleting existing files.
+* Run an integrity check for missing files, wrong MIME types, missing thumbnails and broken URL references, with one-click fixes when available.
+* Find and remove orphan thumbnails and files from disabled sizes while skipping any filename referenced in content, metadata or options.
+* View the activity history (conversions, reverts, repairs, cleanups and errors) and export it as CSV.
+
 = Privacy and permissions =
 
-* No external services: the plugin does not send data anywhere.
-* Requires the `manage_woocommerce` capability; each product also requires permission to edit it, and uploads require `upload_files`.
+* No external services: the plugin does not send data or images anywhere.
+* Requires `manage_woocommerce` for the admin screen; each product also requires edit permission, uploads and optimization require `upload_files`, bulk/library tools require `edit_others_posts`, and image size changes require `manage_options`.
 
 = For developers =
 
-The plugin offers PHP and JavaScript hooks so add-ons can add sections, product actions, tray sources and per-product default images, and reuse the assignment and undo logic from their own REST routes.
+The plugin offers PHP and JavaScript hooks so add-ons can add sections, internal optimization tabs, product actions, tray sources, per-product default images, extra in-use file checks and custom history action labels, and reuse the assignment, undo, locking and optimization APIs.
 
 == Installation ==
 
@@ -79,15 +98,29 @@ No. It only changes what shoppers see in the store. Products stay pending until 
 
 The grid works with main products. In the store, a variation without its own image shows the default image of its parent product.
 
+= Does the plugin convert existing images automatically? =
+
+No. Conversion on upload is turned off by default, and bulk conversion only starts when you press the button.
+
+= What happens to my original JPG or PNG files? =
+
+When backups are enabled (the default), the plugin saves a copy in `uploads/hupci-originales` before replacing the file, so you can revert at any time. If the backup cannot be saved, conversion is aborted.
+
+= Does it work alongside WebP Image Converter? =
+
+If WebP Image Converter is active, the optimization module displays a warning and refuses to convert so both plugins do not process the same images.
+
 = What happens when I uninstall the plugin? =
 
-Its settings and temporary data are deleted. Assigned images stay on your products and in the Media Library.
+Its options, temporary data, per-image WebP metadata (`_hupci_*`) and history table are deleted. Assigned product images, converted WebP files and original backups in `uploads/hupci-originales` are kept so you never lose your photos.
 
 == Screenshots ==
 
 1. Grid of products without an image, with the photo tray and coverage summary.
 2. Reviewing SKU matches before assigning.
 3. Default image with a per-product preview.
+4. WebP optimization with queue progress, quality preview and settings.
+5. Library overview, image sizes, integrity check and history.
 
 == Changelog ==
 

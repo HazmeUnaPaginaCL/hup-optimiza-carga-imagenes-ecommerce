@@ -1,9 +1,10 @@
 <?php
 /**
- * Limpieza al desinstalar: opciones y transients `hupci_`.
+ * Limpieza al desinstalar: opciones y transients `hupci_`, metadatos `_hupci_`
+ * y la tabla del historial.
  *
- * No toca las imágenes asignadas: son de los productos y siguen en la
- * biblioteca de medios.
+ * No toca las imágenes asignadas ni las convertidas a WebP, ni los respaldos
+ * de originales en `uploads/hupci-originales`.
  *
  * ⚠️ Todos los patrones LIKE pasan por $wpdb->esc_like(). En SQL el guion bajo
  * es comodín de un carácter: sin escapar, 'hupci_%' también casa con
@@ -45,6 +46,11 @@ function hupci_uninstall_site(): void {
 			delete_option( $name );
 		}
 	}
+
+	// Metadatos por imagen (_hupci_webp_*): las fotos y sus copias quedan intactas.
+	$meta_pattern = $wpdb->esc_like( '_hupci_' ) . '%';
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Desinstalación: no hay API para borrar meta por patrón.
+	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->postmeta} WHERE meta_key LIKE %s", $meta_pattern ) );
 }
 
 if ( is_multisite() ) {
