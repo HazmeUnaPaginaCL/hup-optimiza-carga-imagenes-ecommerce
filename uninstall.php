@@ -53,6 +53,9 @@ function hupci_uninstall_site(): void {
 	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->postmeta} WHERE meta_key LIKE %s", $meta_pattern ) );
 }
 
+// Preferencias por usuario: usermeta es una sola tabla aunque sea multisitio.
+delete_metadata( 'user', 0, 'hupci_modo_carga', '', true );
+
 if ( is_multisite() ) {
 	foreach ( get_sites( array( 'fields' => 'ids', 'number' => 0 ) ) as $hupci_site_id ) {
 		switch_to_blog( (int) $hupci_site_id );

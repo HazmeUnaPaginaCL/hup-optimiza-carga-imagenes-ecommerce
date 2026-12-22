@@ -9,6 +9,7 @@ namespace HUP\CargaImagenes\Rest;
 
 use HUP\CargaImagenes\Catalog;
 use HUP\CargaImagenes\Plugin;
+use HUP\CargaImagenes\Preferencias;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -120,6 +121,23 @@ final class Assignments {
 
 		register_rest_route(
 			$namespace,
+			'/preferencias',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'save_preferences' ),
+				'permission_callback' => array( $this, 'can_use_panel' ),
+				'args'                => array(
+					'modo_carga' => array(
+						'required' => true,
+						'type'     => 'string',
+						'enum'     => Preferencias::MODOS,
+					),
+				),
+			)
+		);
+
+		register_rest_route(
+			$namespace,
 			'/sku-matches',
 			array(
 				'methods'             => \WP_REST_Server::CREATABLE,
@@ -178,5 +196,11 @@ final class Assignments {
 
 	public function undo_assignment( \WP_REST_Request $request ): array|\WP_Error {
 		return $this->plugin->deshacer( (int) $request['id'], (string) $request['token'] );
+	}
+
+	public function save_preferences( \WP_REST_Request $request ): array|\WP_Error {
+		$modo = Preferencias::guardar_modo_carga( get_current_user_id(), (string) $request['modo_carga'] );
+
+		return is_wp_error( $modo ) ? $modo : array( 'modo_carga' => $modo );
 	}
 }
