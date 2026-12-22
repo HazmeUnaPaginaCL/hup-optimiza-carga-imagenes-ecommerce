@@ -40,7 +40,8 @@ final class Plugin {
 	}
 
 	/**
-	 * Asigna un adjunto de la biblioteca como imagen principal de un producto.
+	 * Asigna un adjunto de la biblioteca como imagen principal de un producto
+	 * o de una variación.
 	 *
 	 * Aplica los mismos permisos, validaciones y bloqueo que la cuadrícula: el
 	 * usuario necesita `manage_woocommerce`, poder editar el producto y leer el
@@ -97,7 +98,27 @@ final class Plugin {
 			);
 		}
 
-		return $this->catalog->get_editable_post( $product_id ) ?? $this->target_unavailable();
+		return $this->catalog->get_editable_post( $product_id )
+			?? $this->editable_variation( $product_id )
+			?? $this->target_unavailable();
+	}
+
+	/**
+	 * Una variación es editable si su producto padre lo es y el usuario puede
+	 * editarla. La cuadrícula del plugin no lista variaciones; la API las acepta
+	 * para que un addon asigne sus imágenes con el mismo bloqueo y Deshacer.
+	 */
+	private function editable_variation( int $variation_id ): ?\WP_Post {
+		$post = get_post( $variation_id );
+		if ( ! $post || 'product_variation' !== $post->post_type || ! in_array( $post->post_status, array( 'publish', 'private' ), true ) ) {
+			return null;
+		}
+
+		if ( ! $this->catalog->get_editable_post( (int) $post->post_parent ) || ! current_user_can( 'edit_post', $variation_id ) ) {
+			return null;
+		}
+
+		return $post;
 	}
 
 	private function target_unavailable(): \WP_Error {

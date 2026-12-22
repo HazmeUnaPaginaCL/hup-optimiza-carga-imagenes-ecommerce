@@ -19,6 +19,7 @@ $hupci_fvp(
 			array( __( 'Asignar por SKU, una foto a varios productos y deshacer', 'hup-carga-imagenes-ecommerce' ), true, true ),
 			array( __( 'Imagen por defecto para los productos sin foto', 'hup-carga-imagenes-ecommerce' ), true, true ),
 			array( __( 'Imágenes por defecto por categoría, marca o etiqueta', 'hup-carga-imagenes-ecommerce' ), false, true ),
+			array( __( 'Imágenes para las variaciones de los productos variables', 'hup-carga-imagenes-ecommerce' ), false, true ),
 			array( __( 'Buscar la foto de un producto en Google', 'hup-carga-imagenes-ecommerce' ), false, true ),
 			array( __( 'Pegar la dirección de una imagen de internet', 'hup-carga-imagenes-ecommerce' ), false, true ),
 			array( __( 'Soltar imágenes arrastradas desde otra pestaña del navegador', 'hup-carga-imagenes-ecommerce' ), false, true ),

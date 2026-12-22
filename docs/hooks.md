@@ -223,7 +223,7 @@ add_filter( 'hupci_imagen_por_defecto', function ( ?array $resultado, WC_Product
 ## API PHP: asignar y deshacer
 
 Para rutas REST del addon bajo **su propio namespace** que reutilicen la
-asignación y el Deshacer del gratuito:
+asignación y el Deshacer del gratuito, en productos y en variaciones:
 
 ```php
 $resultado = hupci()->asignar_imagen( $product_id, $attachment_id );
@@ -235,6 +235,12 @@ $producto = hupci()->deshacer( $product_id, $undo_token );
 
 - Exigen `manage_woocommerce`, `edit_post` sobre el producto y `read_post`
   sobre el adjunto; usan el mismo bloqueo por producto que la cuadrícula.
+- **Variaciones:** `$product_id` también puede ser una variación
+  (`product_variation`) publicada o privada cuyo producto padre sea editable.
+  Se asigna la imagen de la variación, no la del padre, y `deshacer()` devuelve
+  la variación. La cuadrícula del gratuito no lista variaciones: el addon arma
+  su propia lista (sección propia o acción en la tarjeta) con su ruta REST y
+  llama a esta API.
 - `asignar_imagen()` no pisa una foto real (409 `hupci_image_exists`).
   Repetir la misma asignación devuelve el mismo comprobante.
 - El comprobante dura 30 minutos, es del usuario que asignó y se invalida si
