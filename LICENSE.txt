@@ -1,4 +1,4 @@
-HUP - Carga de Imágenes Ecommerce
+HUP - Optimiza y Carga Imágenes Ecommerce
 Copyright (C) 2026 HazmeUnaPagina.cl
 
 This program is free software; you can redistribute it and/or modify

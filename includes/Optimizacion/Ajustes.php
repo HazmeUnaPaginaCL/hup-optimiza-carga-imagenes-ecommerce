@@ -55,7 +55,7 @@ final class Ajustes {
 		if ( ! update_option( self::OPTION, $settings, false ) && $settings !== $this->todos() ) {
 			return new \WP_Error(
 				'hupci_webp_save_failed',
-				__( 'No se pudieron guardar los ajustes de optimización.', 'hup-carga-imagenes-ecommerce' ),
+				__( 'No se pudieron guardar los ajustes de optimización.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 				array( 'status' => 500 )
 			);
 		}

@@ -135,7 +135,7 @@ final class Placeholders {
 		if ( ! $product instanceof \WC_Product ) {
 			return new \WP_Error(
 				'hupci_placeholder_invalid_product',
-				__( 'Este producto ya no está disponible para editar.', 'hup-carga-imagenes-ecommerce' ),
+				__( 'Este producto ya no está disponible para editar.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 				array( 'status' => 404 )
 			);
 		}
@@ -151,7 +151,7 @@ final class Placeholders {
 			return $response + array(
 				'mode'      => 'own',
 				'image_url' => current_user_can( 'read_post', $image_id ) ? $own_url : '',
-				'label'     => __( 'Imagen propia', 'hup-carga-imagenes-ecommerce' ),
+				'label'     => __( 'Imagen propia', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			);
 		}
 
@@ -171,7 +171,7 @@ final class Placeholders {
 		return $response + array(
 			'mode'      => 'native',
 			'image_url' => esc_url_raw( wc_placeholder_img_src(), array( 'http', 'https' ) ),
-			'label'     => __( 'Marcador de WooCommerce', 'hup-carga-imagenes-ecommerce' ),
+			'label'     => __( 'Marcador de WooCommerce', 'hup-optimiza-carga-imagenes-ecommerce' ),
 		);
 	}
 

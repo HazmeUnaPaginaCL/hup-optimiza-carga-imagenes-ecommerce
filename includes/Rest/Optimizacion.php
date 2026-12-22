@@ -241,7 +241,7 @@ final class Optimizacion {
 	public function excluir( \WP_REST_Request $request ): array|\WP_Error {
 		$id = (int) $request['id'];
 		if ( 'attachment' !== get_post_type( $id ) ) {
-			return new \WP_Error( 'hupci_webp_no_adjunto', __( 'La imagen ya no existe.', 'hup-carga-imagenes-ecommerce' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'hupci_webp_no_adjunto', __( 'La imagen ya no existe.', 'hup-optimiza-carga-imagenes-ecommerce' ), array( 'status' => 404 ) );
 		}
 		$this->modulo->exclusiones->marcar( $id, (bool) $request['excluir'] );
 		Convertidor::olvidar_pendientes();

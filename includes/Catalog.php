@@ -205,7 +205,7 @@ final class Catalog {
 		$title = trim( wp_strip_all_tags( $post->post_title ) );
 		$item  = array(
 			'id'    => (int) $post->ID,
-			'title' => '' !== $title ? $title : __( 'Sin título', 'hup-carga-imagenes-ecommerce' ),
+			'title' => '' !== $title ? $title : __( 'Sin título', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			'sku'   => $product->get_sku( 'edit' ),
 		);
 

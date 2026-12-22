@@ -65,8 +65,8 @@ final class Medios {
 
 	public function acciones( $acciones ) {
 		if ( $this->activo() ) {
-			$acciones[ self::ACCION_CONVERTIR ] = __( 'Convertir a WebP', 'hup-carga-imagenes-ecommerce' );
-			$acciones[ self::ACCION_REVERTIR ]  = __( 'Volver al original (WebP)', 'hup-carga-imagenes-ecommerce' );
+			$acciones[ self::ACCION_CONVERTIR ] = __( 'Convertir a WebP', 'hup-optimiza-carga-imagenes-ecommerce' );
+			$acciones[ self::ACCION_REVERTIR ]  = __( 'Volver al original (WebP)', 'hup-optimiza-carga-imagenes-ecommerce' );
 		}
 
 		return $acciones;
@@ -146,10 +146,10 @@ final class Medios {
 		if ( $cuenta['hechas'] ) {
 			$partes[] = $revertir
 				/* translators: %d: cantidad de imágenes. */
-				? sprintf( _n( '%d imagen volvió a su original.', '%d imágenes volvieron a su original.', $cuenta['hechas'], 'hup-carga-imagenes-ecommerce' ), $cuenta['hechas'] )
+				? sprintf( _n( '%d imagen volvió a su original.', '%d imágenes volvieron a su original.', $cuenta['hechas'], 'hup-optimiza-carga-imagenes-ecommerce' ), $cuenta['hechas'] )
 				: sprintf(
 					/* translators: 1: cantidad de imágenes, 2: espacio ahorrado (p. ej. «1,2 MB»). */
-					_n( '%1$d imagen convertida a WebP (%2$s menos).', '%1$d imágenes convertidas a WebP (%2$s menos).', $cuenta['hechas'], 'hup-carga-imagenes-ecommerce' ),
+					_n( '%1$d imagen convertida a WebP (%2$s menos).', '%1$d imágenes convertidas a WebP (%2$s menos).', $cuenta['hechas'], 'hup-optimiza-carga-imagenes-ecommerce' ),
 					$cuenta['hechas'],
 					size_format( max( 0, (int) $cuenta['ahorro'] ) * KB_IN_BYTES )
 				);
@@ -157,21 +157,21 @@ final class Medios {
 		if ( $cuenta['omitidas'] ) {
 			$partes[] = $revertir
 				/* translators: %d: cantidad de imágenes. */
-				? sprintf( _n( '%d no tenía copia del original.', '%d no tenían copia del original.', $cuenta['omitidas'], 'hup-carga-imagenes-ecommerce' ), $cuenta['omitidas'] )
+				? sprintf( _n( '%d no tenía copia del original.', '%d no tenían copia del original.', $cuenta['omitidas'], 'hup-optimiza-carga-imagenes-ecommerce' ), $cuenta['omitidas'] )
 				/* translators: %d: cantidad de imágenes. */
-				: sprintf( _n( '%d se dejó como estaba (no es JPG/PNG, está excluida o el WebP pesaba más).', '%d se dejaron como estaban (no son JPG/PNG, están excluidas o el WebP pesaba más).', $cuenta['omitidas'], 'hup-carga-imagenes-ecommerce' ), $cuenta['omitidas'] );
+				: sprintf( _n( '%d se dejó como estaba (no es JPG/PNG, está excluida o el WebP pesaba más).', '%d se dejaron como estaban (no son JPG/PNG, están excluidas o el WebP pesaba más).', $cuenta['omitidas'], 'hup-optimiza-carga-imagenes-ecommerce' ), $cuenta['omitidas'] );
 		}
 		if ( $cuenta['errores'] ) {
 			/* translators: %d: cantidad de imágenes. */
-			$partes[] = sprintf( _n( '%d falló: ábrela para ver el detalle.', '%d fallaron: ábrelas para ver el detalle.', $cuenta['errores'], 'hup-carga-imagenes-ecommerce' ), $cuenta['errores'] );
+			$partes[] = sprintf( _n( '%d falló: ábrela para ver el detalle.', '%d fallaron: ábrelas para ver el detalle.', $cuenta['errores'], 'hup-optimiza-carga-imagenes-ecommerce' ), $cuenta['errores'] );
 		}
 		if ( $cuenta['sin_permiso'] ) {
 			/* translators: %d: cantidad de imágenes. */
-			$partes[] = sprintf( _n( '%d no se tocó porque tu cuenta no puede editarla.', '%d no se tocaron porque tu cuenta no puede editarlas.', $cuenta['sin_permiso'], 'hup-carga-imagenes-ecommerce' ), $cuenta['sin_permiso'] );
+			$partes[] = sprintf( _n( '%d no se tocó porque tu cuenta no puede editarla.', '%d no se tocaron porque tu cuenta no puede editarlas.', $cuenta['sin_permiso'], 'hup-optimiza-carga-imagenes-ecommerce' ), $cuenta['sin_permiso'] );
 		}
 		if ( $cuenta['faltan'] ) {
 			/* translators: %d: cantidad de imágenes. */
-			$partes[] = sprintf( _n( 'Faltó tiempo para %d: vuelve a aplicar la acción o usa la conversión en segundo plano.', 'Faltó tiempo para %d: vuelve a aplicar la acción o usa la conversión en segundo plano.', $cuenta['faltan'], 'hup-carga-imagenes-ecommerce' ), $cuenta['faltan'] );
+			$partes[] = sprintf( _n( 'Faltó tiempo para %d: vuelve a aplicar la acción o usa la conversión en segundo plano.', 'Faltó tiempo para %d: vuelve a aplicar la acción o usa la conversión en segundo plano.', $cuenta['faltan'], 'hup-optimiza-carga-imagenes-ecommerce' ), $cuenta['faltan'] );
 		}
 		if ( ! $partes ) {
 			return;
@@ -207,7 +207,7 @@ final class Medios {
 					'<button type="button" class="button" data-hupci-webp="%1$s" data-hupci-id="%2$d">%3$s</button> <span class="hupci-webp-estado" role="status" aria-live="polite"></span>',
 					esc_attr( $convertible ? 'convertir' : 'revertir' ),
 					$id,
-					esc_html( $convertible ? __( 'Convertir a WebP', 'hup-carga-imagenes-ecommerce' ) : __( 'Volver al original', 'hup-carga-imagenes-ecommerce' ) )
+					esc_html( $convertible ? __( 'Convertir a WebP', 'hup-optimiza-carga-imagenes-ecommerce' ) : __( 'Volver al original', 'hup-optimiza-carga-imagenes-ecommerce' ) )
 				),
 			);
 		}
@@ -216,14 +216,14 @@ final class Medios {
 			$marcada  = $this->exclusiones->marcada( $id );
 			$por_regla = ! $marcada && $this->exclusiones->excluida( $id );
 			$campos['hupci_webp_excluir'] = array(
-				'label' => __( 'Excluir', 'hup-carga-imagenes-ecommerce' ),
+				'label' => __( 'Excluir', 'hup-optimiza-carga-imagenes-ecommerce' ),
 				'input' => 'html',
 				'html'  => sprintf(
 					'<input type="hidden" name="attachments[%1$d][hupci_webp_campo]" value="1"><label><input type="checkbox" name="attachments[%1$d][hupci_webp_excluir]" value="1" %2$s> %3$s</label>%4$s',
 					$id,
 					checked( $marcada, true, false ),
-					esc_html__( 'No convertir esta imagen a WebP', 'hup-carga-imagenes-ecommerce' ),
-					$por_regla ? '<br><em>' . esc_html__( 'Ya la excluye un patrón de nombre de los ajustes.', 'hup-carga-imagenes-ecommerce' ) . '</em>' : ''
+					esc_html__( 'No convertir esta imagen a WebP', 'hup-optimiza-carga-imagenes-ecommerce' ),
+					$por_regla ? '<br><em>' . esc_html__( 'Ya la excluye un patrón de nombre de los ajustes.', 'hup-optimiza-carga-imagenes-ecommerce' ) . '</em>' : ''
 				),
 			);
 		}
@@ -252,9 +252,9 @@ final class Medios {
 	/** @return array<string,string> */
 	private static function formatos(): array {
 		return array(
-			'webp'     => __( 'Solo WebP', 'hup-carga-imagenes-ecommerce' ),
-			'jpg-png'  => __( 'Solo JPG y PNG', 'hup-carga-imagenes-ecommerce' ),
-			'respaldo' => __( 'Con copia del original', 'hup-carga-imagenes-ecommerce' ),
+			'webp'     => __( 'Solo WebP', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'jpg-png'  => __( 'Solo JPG y PNG', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'respaldo' => __( 'Con copia del original', 'hup-optimiza-carga-imagenes-ecommerce' ),
 		);
 	}
 
@@ -272,8 +272,8 @@ final class Medios {
 			return;
 		}
 		$actual = self::formato_pedido();
-		printf( '<label for="%1$s" class="screen-reader-text">%2$s</label><select name="%1$s" id="%1$s">', esc_attr( self::FILTRO ), esc_html__( 'Filtrar por formato', 'hup-carga-imagenes-ecommerce' ) );
-		printf( '<option value="">%s</option>', esc_html__( 'Todos los formatos', 'hup-carga-imagenes-ecommerce' ) );
+		printf( '<label for="%1$s" class="screen-reader-text">%2$s</label><select name="%1$s" id="%1$s">', esc_attr( self::FILTRO ), esc_html__( 'Filtrar por formato', 'hup-optimiza-carga-imagenes-ecommerce' ) );
+		printf( '<option value="">%s</option>', esc_html__( 'Todos los formatos', 'hup-optimiza-carga-imagenes-ecommerce' ) );
 		foreach ( self::formatos() as $valor => $texto ) {
 			printf( '<option value="%1$s"%2$s>%3$s</option>', esc_attr( $valor ), selected( $actual, $valor, false ), esc_html( $texto ) );
 		}
@@ -318,13 +318,13 @@ final class Medios {
 				array(
 					'etiqueta' => (bool) $this->ajustes->get( 'etiqueta_formato' ),
 					'textos'   => array(
-						'convirtiendo' => __( 'Convirtiendo…', 'hup-carga-imagenes-ecommerce' ),
-						'revirtiendo'  => __( 'Restaurando…', 'hup-carga-imagenes-ecommerce' ),
+						'convirtiendo' => __( 'Convirtiendo…', 'hup-optimiza-carga-imagenes-ecommerce' ),
+						'revirtiendo'  => __( 'Restaurando…', 'hup-optimiza-carga-imagenes-ecommerce' ),
 						/* translators: %s: espacio ahorrado, p. ej. «120 KB». */
-						'convertida'   => __( 'Listo: %s menos.', 'hup-carga-imagenes-ecommerce' ),
-						'omitida'      => __( 'Se dejó el original: el WebP pesaba más.', 'hup-carga-imagenes-ecommerce' ),
-						'revertida'    => __( 'Listo: volvió al original.', 'hup-carga-imagenes-ecommerce' ),
-						'error'        => __( 'No se pudo completar. Inténtalo de nuevo.', 'hup-carga-imagenes-ecommerce' ),
+						'convertida'   => __( 'Listo: %s menos.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+						'omitida'      => __( 'Se dejó el original: el WebP pesaba más.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+						'revertida'    => __( 'Listo: volvió al original.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+						'error'        => __( 'No se pudo completar. Inténtalo de nuevo.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 					),
 				)
 			) . ';',

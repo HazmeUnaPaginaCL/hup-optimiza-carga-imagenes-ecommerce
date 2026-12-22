@@ -79,7 +79,7 @@ final class Images {
 				if ( ! $receipt || ! hash_equals( $receipt['token'], $token ) ) {
 					return new \WP_Error(
 						'hupci_undo_conflict',
-						__( 'Esta asignación ya no se puede deshacer.', 'hup-carga-imagenes-ecommerce' ),
+						__( 'Esta asignación ya no se puede deshacer.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 						array( 'status' => 409 )
 					);
 				}
@@ -114,7 +114,7 @@ final class Images {
 		if ( '1' !== (string) $locked ) {
 			return new \WP_Error(
 				'hupci_assignment_busy',
-				__( 'Este producto se está actualizando. Vuelve a intentarlo en unos segundos.', 'hup-carga-imagenes-ecommerce' ),
+				__( 'Este producto se está actualizando. Vuelve a intentarlo en unos segundos.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 				array( 'status' => 409 )
 			);
 		}
@@ -155,7 +155,7 @@ final class Images {
 		if ( '' !== $this->get_preview_url( $current_id ) ) {
 			return new \WP_Error(
 				'hupci_image_exists',
-				__( 'El producto ya tiene una imagen asignada.', 'hup-carga-imagenes-ecommerce' ),
+				__( 'El producto ya tiene una imagen asignada.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 				array( 'status' => 409 )
 			);
 		}
@@ -210,7 +210,7 @@ final class Images {
 	private function target_unavailable(): \WP_Error {
 		return new \WP_Error(
 			'hupci_target_unavailable',
-			__( 'Este producto ya no está disponible.', 'hup-carga-imagenes-ecommerce' ),
+			__( 'Este producto ya no está disponible.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			array( 'status' => 404 )
 		);
 	}
@@ -218,7 +218,7 @@ final class Images {
 	private function invalid_image(): \WP_Error {
 		return new \WP_Error(
 			'hupci_invalid_image',
-			__( 'Elige una imagen disponible en la biblioteca de medios.', 'hup-carga-imagenes-ecommerce' ),
+			__( 'Elige una imagen disponible en la biblioteca de medios.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			array( 'status' => 400 )
 		);
 	}
@@ -226,7 +226,7 @@ final class Images {
 	private function save_error(): \WP_Error {
 		return new \WP_Error(
 			'hupci_save_failed',
-			__( 'No se pudo guardar la imagen. Vuelve a intentarlo.', 'hup-carga-imagenes-ecommerce' ),
+			__( 'No se pudo guardar la imagen. Vuelve a intentarlo.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			array( 'status' => 500 )
 		);
 	}

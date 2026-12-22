@@ -48,19 +48,19 @@ final class VistaPrevia {
 			$id = (int) ( $muestra[0] ?? 0 );
 		}
 		if ( $id < 1 ) {
-			return new \WP_Error( 'hupci_webp_sin_muestra', __( 'No hay imágenes JPG o PNG para usar de muestra.', 'hup-carga-imagenes-ecommerce' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'hupci_webp_sin_muestra', __( 'No hay imágenes JPG o PNG para usar de muestra.', 'hup-optimiza-carga-imagenes-ecommerce' ), array( 'status' => 404 ) );
 		}
 
 		$archivo = (string) get_attached_file( $id );
 		if ( '' === $archivo || ! is_file( $archivo ) || ! in_array( Convertidor::tipo( $archivo ), array( IMAGETYPE_JPEG, IMAGETYPE_PNG ), true ) ) {
-			return new \WP_Error( 'hupci_webp_formato', __( 'Elige una imagen JPG o PNG que siga en la biblioteca.', 'hup-carga-imagenes-ecommerce' ), array( 'status' => 415 ) );
+			return new \WP_Error( 'hupci_webp_formato', __( 'Elige una imagen JPG o PNG que siga en la biblioteca.', 'hup-optimiza-carga-imagenes-ecommerce' ), array( 'status' => 415 ) );
 		}
 		$memoria = Convertidor::revisar_memoria( $archivo );
 		if ( is_wp_error( $memoria ) ) {
 			return $memoria;
 		}
 		if ( ! Archivos::carpeta( self::dir() ) ) {
-			return new \WP_Error( 'hupci_webp_carpeta', __( 'No se pudo crear la carpeta de la vista previa.', 'hup-carga-imagenes-ecommerce' ), array( 'status' => 500 ) );
+			return new \WP_Error( 'hupci_webp_carpeta', __( 'No se pudo crear la carpeta de la vista previa.', 'hup-optimiza-carga-imagenes-ecommerce' ), array( 'status' => 500 ) );
 		}
 
 		$salida = $this->convertidor->codificar_mejor( $archivo, self::dir() . '/vista-' . get_current_user_id() . '.webp', $calidad );

@@ -51,7 +51,7 @@ final class Placeholders {
 		if ( $global_id && ( ! current_user_can( 'read_post', $global_id ) || '' === $this->get_public_preview_url( $global_id ) ) ) {
 			return new \WP_Error(
 				'hupci_placeholder_invalid_media',
-				__( 'Elige una imagen pública de la biblioteca como imagen por defecto.', 'hup-carga-imagenes-ecommerce' ),
+				__( 'Elige una imagen pública de la biblioteca como imagen por defecto.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 				array( 'status' => 400 )
 			);
 		}
@@ -59,7 +59,7 @@ final class Placeholders {
 		if ( ! update_option( self::OPTION, $settings, false ) && $settings !== $this->get_settings() ) {
 			return new \WP_Error(
 				'hupci_placeholder_save_failed',
-				__( 'No se pudo guardar la imagen por defecto.', 'hup-carga-imagenes-ecommerce' ),
+				__( 'No se pudo guardar la imagen por defecto.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 				array( 'status' => 500 )
 			);
 		}
@@ -107,7 +107,7 @@ final class Placeholders {
 		return array(
 			'key'      => 'global',
 			'image_id' => $global_id,
-			'label'    => __( 'Imagen global', 'hup-carga-imagenes-ecommerce' ),
+			'label'    => __( 'Imagen global', 'hup-optimiza-carga-imagenes-ecommerce' ),
 		);
 	}
 

@@ -1,4 +1,4 @@
-=== HUP - Carga de Imágenes Ecommerce ===
+=== HUP - Optimiza y Carga Imágenes Ecommerce ===
 Contributors: hazmeunapagina
 Tags: woocommerce, product images, bulk upload, sku, placeholder
 Requires at least: 6.5
@@ -13,7 +13,7 @@ Fill in the missing main images of your WooCommerce products from one screen: pe
 
 == Description ==
 
-Catalogs grow faster than photos. HUP - Carga de Imágenes Ecommerce lists every product that has no usable main image and lets you complete them in a single screen, without opening each product.
+Catalogs grow faster than photos. HUP - Optimiza y Carga Imágenes Ecommerce lists every product that has no usable main image and lets you complete them in a single screen, without opening each product.
 
 The interface is in Spanish (Chile).
 
@@ -63,7 +63,7 @@ The plugin offers PHP and JavaScript hooks so add-ons can add sections, product 
 
 1. Install and activate WooCommerce.
 2. Upload the plugin folder to `/wp-content/plugins/` or install it from the Plugins screen, then activate it.
-3. Go to Products → HUP - Carga de imágenes.
+3. Go to Products → HUP - Imágenes.
 
 == Frequently Asked Questions ==
 

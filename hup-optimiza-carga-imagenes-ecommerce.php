@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name:          HUP - Carga de Imágenes Ecommerce
- * Plugin URI:           https://hazmeunapagina.cl/hup-carga-imagenes-ecommerce
- * Description:          Completa la imagen principal de tus productos desde una cuadrícula de pendientes, con bandeja de fotos, coincidencias por SKU e imágenes por defecto.
+ * Plugin Name:          HUP - Optimiza y Carga Imágenes Ecommerce
+ * Plugin URI:           https://hazmeunapagina.cl/hup-optimiza-carga-imagenes-ecommerce
+ * Description:          Optimiza tus imágenes a WebP y completa la imagen principal de tus productos desde una cuadrícula de pendientes, con bandeja de fotos, coincidencias por SKU e imagen por defecto.
  * Version:              1.0.0
  * Requires at least:    6.5
  * Requires PHP:         8.2
@@ -13,7 +13,7 @@
  * Author URI:           https://hazmeunapagina.cl
  * License:              GPL v2 or later
  * License URI:          https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:          hup-carga-imagenes-ecommerce
+ * Text Domain:          hup-optimiza-carga-imagenes-ecommerce
  *
  * @package HUP\CargaImagenes
  */
@@ -25,7 +25,7 @@ define( 'HUPCI_FILE', __FILE__ );
 define( 'HUPCI_PATH', plugin_dir_path( __FILE__ ) );
 define( 'HUPCI_URL', plugin_dir_url( __FILE__ ) );
 define( 'HUPCI_BASENAME', plugin_basename( __FILE__ ) );
-define( 'HUPCI_SLUG', 'hup-carga-imagenes-ecommerce' );
+define( 'HUPCI_SLUG', 'hup-optimiza-carga-imagenes-ecommerce' );
 
 // HUP\CargaImagenes\Rest\Assignments → includes/Rest/Assignments.php.
 spl_autoload_register(

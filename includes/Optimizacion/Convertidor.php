@@ -160,7 +160,7 @@ final class Convertidor {
 			'hupci_webp_memoria',
 			sprintf(
 				/* translators: 1: MB estimados, 2: límite de PHP en MB. */
-				__( 'La imagen es demasiado grande para procesarla (≈%1$d MB; límite de PHP ≈%2$d MB). Sube memory_limit.', 'hup-carga-imagenes-ecommerce' ),
+				__( 'La imagen es demasiado grande para procesarla (≈%1$d MB; límite de PHP ≈%2$d MB). Sube memory_limit.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 				round( $estimada / 1048576 ),
 				round( $limite / 1048576 )
 			),
@@ -257,7 +257,7 @@ final class Convertidor {
 		return new \WP_Error(
 			'hupci_webp_render',
 			/* translators: %s: nombre del archivo. */
-			sprintf( __( 'No se pudo procesar la imagen %s.', 'hup-carga-imagenes-ecommerce' ), wp_basename( $archivo ) ),
+			sprintf( __( 'No se pudo procesar la imagen %s.', 'hup-optimiza-carga-imagenes-ecommerce' ), wp_basename( $archivo ) ),
 			array( 'status' => 500 )
 		);
 	}
@@ -271,17 +271,17 @@ final class Convertidor {
 	 */
 	public function convertir( int $id ): array|\WP_Error {
 		if ( self::conflicto() ) {
-			return $this->fallo( $id, new \WP_Error( 'hupci_webp_conflicto', __( 'El plugin WebP Image Converter está activo: desactívalo para convertir desde aquí.', 'hup-carga-imagenes-ecommerce' ), array( 'status' => 409 ) ) );
+			return $this->fallo( $id, new \WP_Error( 'hupci_webp_conflicto', __( 'El plugin WebP Image Converter está activo: desactívalo para convertir desde aquí.', 'hup-optimiza-carga-imagenes-ecommerce' ), array( 'status' => 409 ) ) );
 		}
 		if ( 'attachment' !== get_post_type( $id ) ) {
-			return $this->fallo( $id, new \WP_Error( 'hupci_webp_no_adjunto', __( 'La imagen ya no existe.', 'hup-carga-imagenes-ecommerce' ), array( 'status' => 404 ) ) );
+			return $this->fallo( $id, new \WP_Error( 'hupci_webp_no_adjunto', __( 'La imagen ya no existe.', 'hup-optimiza-carga-imagenes-ecommerce' ), array( 'status' => 404 ) ) );
 		}
 
 		$candado = 'hupci_webp:' . md5( DB_NAME . ':' . $id );
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- bloqueo de MySQL para que la cola y una conversión manual no procesen la misma imagen a la vez.
 		if ( '1' !== (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', $candado ) ) ) {
-			return new \WP_Error( 'hupci_webp_ocupada', __( 'Esta imagen ya se está convirtiendo.', 'hup-carga-imagenes-ecommerce' ), array( 'status' => 409 ) );
+			return new \WP_Error( 'hupci_webp_ocupada', __( 'Esta imagen ya se está convirtiendo.', 'hup-optimiza-carga-imagenes-ecommerce' ), array( 'status' => 409 ) );
 		}
 
 		try {
@@ -298,13 +298,13 @@ final class Convertidor {
 		$archivo = (string) get_attached_file( $id );
 		if ( '' === $archivo || ! is_file( $archivo ) ) {
 			/* translators: %s: nombre del archivo. */
-			return $this->fallo( $id, new \WP_Error( 'hupci_webp_sin_archivo', sprintf( __( 'No se encontró el archivo %s.', 'hup-carga-imagenes-ecommerce' ), wp_basename( $archivo ) ), array( 'status' => 404 ) ) );
+			return $this->fallo( $id, new \WP_Error( 'hupci_webp_sin_archivo', sprintf( __( 'No se encontró el archivo %s.', 'hup-optimiza-carga-imagenes-ecommerce' ), wp_basename( $archivo ) ), array( 'status' => 404 ) ) );
 		}
 		if ( $this->exclusiones->excluida( $id ) ) {
-			return $this->fallo( $id, new \WP_Error( 'hupci_webp_excluida', __( 'Esta imagen está excluida de la conversión.', 'hup-carga-imagenes-ecommerce' ), array( 'status' => 409 ) ) );
+			return $this->fallo( $id, new \WP_Error( 'hupci_webp_excluida', __( 'Esta imagen está excluida de la conversión.', 'hup-optimiza-carga-imagenes-ecommerce' ), array( 'status' => 409 ) ) );
 		}
 		if ( ! in_array( self::tipo( $archivo ), array( IMAGETYPE_JPEG, IMAGETYPE_PNG ), true ) ) {
-			return $this->fallo( $id, new \WP_Error( 'hupci_webp_formato', __( 'Solo se convierten imágenes JPG y PNG.', 'hup-carga-imagenes-ecommerce' ), array( 'status' => 415 ) ) );
+			return $this->fallo( $id, new \WP_Error( 'hupci_webp_formato', __( 'Solo se convierten imágenes JPG y PNG.', 'hup-optimiza-carga-imagenes-ecommerce' ), array( 'status' => 415 ) ) );
 		}
 		$memoria = self::revisar_memoria( $archivo );
 		if ( is_wp_error( $memoria ) ) {
@@ -361,7 +361,7 @@ final class Convertidor {
 		if ( $this->ajustes->get( 'respaldo' ) && ! $this->respaldos->guardar( $id, $archivo ) ) {
 			Archivos::borrar( $webp );
 			Archivos::borrar( $avif );
-			return $this->fallo( $id, new \WP_Error( 'hupci_webp_respaldo', __( 'No se pudo guardar la copia del original, así que la imagen no se convirtió. Revisa el espacio y los permisos de la carpeta de subidas.', 'hup-carga-imagenes-ecommerce' ), array( 'status' => 500 ) ) );
+			return $this->fallo( $id, new \WP_Error( 'hupci_webp_respaldo', __( 'No se pudo guardar la copia del original, así que la imagen no se convirtió. Revisa el espacio y los permisos de la carpeta de subidas.', 'hup-optimiza-carga-imagenes-ecommerce' ), array( 'status' => 500 ) ) );
 		}
 
 		// El original completo de una subida «-scaled» también pasa a WebP, con
@@ -442,7 +442,7 @@ final class Convertidor {
 	public static function mensaje_omitida( int $kb_original, int $kb_webp ): string {
 		return sprintf(
 			/* translators: 1: KB del original, 2: KB que pesaría el WebP. */
-			__( 'Se conserva el original: el WebP pesaría más (%1$d KB → %2$d KB).', 'hup-carga-imagenes-ecommerce' ),
+			__( 'Se conserva el original: el WebP pesaría más (%1$d KB → %2$d KB).', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			$kb_original,
 			$kb_webp
 		);

@@ -107,7 +107,7 @@ final class Cola {
 	/** @return array<string,mixed>|\WP_Error */
 	public function iniciar(): array|\WP_Error {
 		if ( Convertidor::conflicto() ) {
-			return new \WP_Error( 'hupci_webp_conflicto', __( 'El plugin WebP Image Converter está activo: desactívalo para convertir desde aquí.', 'hup-carga-imagenes-ecommerce' ), array( 'status' => 409 ) );
+			return new \WP_Error( 'hupci_webp_conflicto', __( 'El plugin WebP Image Converter está activo: desactívalo para convertir desde aquí.', 'hup-optimiza-carga-imagenes-ecommerce' ), array( 'status' => 409 ) );
 		}
 		$cola = $this->leer();
 		if ( 'corriendo' === $cola['estado'] ) {
@@ -147,7 +147,7 @@ final class Cola {
 	/** @return array<string,mixed>|\WP_Error */
 	public function reanudar(): array|\WP_Error {
 		if ( Convertidor::conflicto() ) {
-			return new \WP_Error( 'hupci_webp_conflicto', __( 'El plugin WebP Image Converter está activo: desactívalo para convertir desde aquí.', 'hup-carga-imagenes-ecommerce' ), array( 'status' => 409 ) );
+			return new \WP_Error( 'hupci_webp_conflicto', __( 'El plugin WebP Image Converter está activo: desactívalo para convertir desde aquí.', 'hup-optimiza-carga-imagenes-ecommerce' ), array( 'status' => 409 ) );
 		}
 		$cola = $this->leer();
 		if ( 'pausada' !== $cola['estado'] ) {

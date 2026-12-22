@@ -1,6 +1,6 @@
 <?php
 /**
- * Panel del plugin en Productos → «HUP - Carga de imágenes», con hup-ui.
+ * Panel del plugin en Productos → «HUP - Imágenes», con hup-ui.
  *
  * Un solo submenú; las secciones se navegan con `?tab=`.
  *
@@ -31,8 +31,8 @@ final class Page {
 	public function register_menu(): void {
 		add_submenu_page(
 			'edit.php?post_type=product',
-			__( 'HUP - Carga de imágenes', 'hup-carga-imagenes-ecommerce' ),
-			__( 'HUP - Carga de imágenes', 'hup-carga-imagenes-ecommerce' ),
+			__( 'HUP - Imágenes', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			__( 'HUP - Imágenes', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			Plugin::CAPABILITY,
 			Plugin::PAGE,
 			array( $this, 'render' )
@@ -46,7 +46,7 @@ final class Page {
 		if ( current_user_can( Plugin::CAPABILITY ) ) {
 			array_unshift(
 				$links,
-				sprintf( '<a href="%s">%s</a>', esc_url( Plugin::admin_url() ), esc_html__( 'Configuración', 'hup-carga-imagenes-ecommerce' ) )
+				sprintf( '<a href="%s">%s</a>', esc_url( Plugin::admin_url() ), esc_html__( 'Configuración', 'hup-optimiza-carga-imagenes-ecommerce' ) )
 			);
 		}
 
@@ -64,26 +64,26 @@ final class Page {
 	public function sections(): array {
 		$own = array(
 			'carga'       => array(
-				'label' => __( 'Carga de imágenes', 'hup-carga-imagenes-ecommerce' ),
+				'label' => __( 'Carga de imágenes', 'hup-optimiza-carga-imagenes-ecommerce' ),
 				'icon'  => 'dashicons-format-image',
-				'desc'  => __( 'Usa fotos de tu equipo o de la biblioteca para completar el catálogo.', 'hup-carga-imagenes-ecommerce' ),
+				'desc'  => __( 'Usa fotos de tu equipo o de la biblioteca para completar el catálogo.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			),
 			'por-defecto' => array(
-				'label' => __( 'Imagen por defecto', 'hup-carga-imagenes-ecommerce' ),
+				'label' => __( 'Imagen por defecto', 'hup-optimiza-carga-imagenes-ecommerce' ),
 				'icon'  => 'dashicons-format-gallery',
-				'desc'  => __( 'Lo que ve el cliente mientras un producto no tiene foto propia.', 'hup-carga-imagenes-ecommerce' ),
+				'desc'  => __( 'Lo que ve el cliente mientras un producto no tiene foto propia.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			),
 			'guia'        => array(
-				'label' => __( 'Guía', 'hup-carga-imagenes-ecommerce' ),
+				'label' => __( 'Guía', 'hup-optimiza-carga-imagenes-ecommerce' ),
 				'icon'  => 'dashicons-book',
-				'desc'  => __( 'Cómo completar las fotos del catálogo paso a paso.', 'hup-carga-imagenes-ecommerce' ),
+				'desc'  => __( 'Cómo completar las fotos del catálogo paso a paso.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			),
 		);
 		$more = array(
 			'mas-de-hup' => array(
-				'label' => __( 'Más de HUP', 'hup-carga-imagenes-ecommerce' ),
+				'label' => __( 'Más de HUP', 'hup-optimiza-carga-imagenes-ecommerce' ),
 				'icon'  => 'dashicons-admin-plugins',
-				'desc'  => __( 'Lo que suma el Pro y otros plugins gratuitos de HUP.', 'hup-carga-imagenes-ecommerce' ),
+				'desc'  => __( 'Lo que suma el Pro y otros plugins gratuitos de HUP.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			),
 		);
 
@@ -205,13 +205,13 @@ final class Page {
 
 	public function render(): void {
 		if ( ! current_user_can( Plugin::CAPABILITY ) ) {
-			wp_die( esc_html__( 'Tu cuenta no puede acceder a esta pantalla.', 'hup-carga-imagenes-ecommerce' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( 'Tu cuenta no puede acceder a esta pantalla.', 'hup-optimiza-carga-imagenes-ecommerce' ), '', array( 'response' => 403 ) );
 		}
 
 		$sections = $this->sections();
 		$current  = $this->current_tab( $sections );
 		$pro      = Pro::estado();
-		$name     = __( 'HUP - Carga de Imágenes Ecommerce', 'hup-carga-imagenes-ecommerce' );
+		$name     = __( 'HUP - Optimiza y Carga Imágenes Ecommerce', 'hup-optimiza-carga-imagenes-ecommerce' );
 		?>
 		<div class="wrap">
 			<h1 class="screen-reader-text"><?php echo esc_html( $name ); ?></h1>
@@ -227,19 +227,19 @@ final class Page {
 							<?php if ( $pro['activo'] ) : ?>
 								<span class="hup-badge hup-badge--pro">PRO</span>
 								<?php if ( true === $pro['licencia'] ) : ?>
-									<span class="hup-badge hup-badge--success hup-badge--dot"><?php esc_html_e( 'Licencia activa', 'hup-carga-imagenes-ecommerce' ); ?></span>
+									<span class="hup-badge hup-badge--success hup-badge--dot"><?php esc_html_e( 'Licencia activa', 'hup-optimiza-carga-imagenes-ecommerce' ); ?></span>
 								<?php elseif ( false === $pro['licencia'] ) : ?>
-									<span class="hup-badge hup-badge--warning hup-badge--dot"><?php esc_html_e( 'Sin licencia', 'hup-carga-imagenes-ecommerce' ); ?></span>
+									<span class="hup-badge hup-badge--warning hup-badge--dot"><?php esc_html_e( 'Sin licencia', 'hup-optimiza-carga-imagenes-ecommerce' ); ?></span>
 								<?php endif; ?>
 							<?php endif; ?>
 						</h2>
-						<p class="hup-header__desc"><?php esc_html_e( 'Completa la imagen principal de tus productos desde una cuadrícula de pendientes.', 'hup-carga-imagenes-ecommerce' ); ?></p>
+						<p class="hup-header__desc"><?php esc_html_e( 'Completa la imagen principal de tus productos desde una cuadrícula de pendientes.', 'hup-optimiza-carga-imagenes-ecommerce' ); ?></p>
 					</div>
-					<div class="hup-header__support"><span class="dashicons dashicons-email-alt" aria-hidden="true"></span><?php esc_html_e( '¿Dudas o soporte?', 'hup-carga-imagenes-ecommerce' ); ?> <a href="mailto:contacto@hazmeunapagina.cl">contacto@hazmeunapagina.cl</a></div>
+					<div class="hup-header__support"><span class="dashicons dashicons-email-alt" aria-hidden="true"></span><?php esc_html_e( '¿Dudas o soporte?', 'hup-optimiza-carga-imagenes-ecommerce' ); ?> <a href="mailto:contacto@hazmeunapagina.cl">contacto@hazmeunapagina.cl</a></div>
 				</header>
 
 				<div class="hup-layout">
-					<nav class="hup-nav" aria-label="<?php esc_attr_e( 'Secciones', 'hup-carga-imagenes-ecommerce' ); ?>">
+					<nav class="hup-nav" aria-label="<?php esc_attr_e( 'Secciones', 'hup-optimiza-carga-imagenes-ecommerce' ); ?>">
 						<ul class="hup-nav__list">
 							<?php foreach ( $sections as $key => $section ) : ?>
 								<?php if ( 'mas-de-hup' === $key ) : ?>
@@ -259,7 +259,7 @@ final class Page {
 							<?php
 							printf(
 								/* translators: %s: enlace a HUP. */
-								esc_html__( 'Hecho por %s', 'hup-carga-imagenes-ecommerce' ),
+								esc_html__( 'Hecho por %s', 'hup-optimiza-carga-imagenes-ecommerce' ),
 								'<a href="https://hazmeunapagina.cl" target="_blank" rel="noopener noreferrer"><strong>HUP</strong></a>'
 							);
 							?>
@@ -267,7 +267,7 @@ final class Page {
 							<?php
 							printf(
 								/* translators: %s: enlace a los plugins de HUP en WordPress.org. */
-								esc_html__( 'Desde Quilpué para %s', 'hup-carga-imagenes-ecommerce' ),
+								esc_html__( 'Desde Quilpué para %s', 'hup-optimiza-carga-imagenes-ecommerce' ),
 								'<a href="https://wordpress.org/plugins/search/hup/" target="_blank" rel="noopener noreferrer"><strong>WordPress</strong></a>'
 							);
 							?>
@@ -376,84 +376,84 @@ final class Page {
 
 	private function placeholder_labels(): array {
 		return array(
-			'loadError'      => __( 'No se pudo cargar la configuración.', 'hup-carga-imagenes-ecommerce' ),
-			'saveError'      => __( 'No se pudo guardar la imagen por defecto.', 'hup-carga-imagenes-ecommerce' ),
-			'saving'         => __( 'Guardando…', 'hup-carga-imagenes-ecommerce' ),
-			'save'           => __( 'Guardar configuración', 'hup-carga-imagenes-ecommerce' ),
-			'saved'          => __( 'Cambios guardados.', 'hup-carga-imagenes-ecommerce' ),
-			'chooseImage'    => __( 'Elegir imagen por defecto', 'hup-carga-imagenes-ecommerce' ),
-			'useImage'       => __( 'Usar imagen', 'hup-carga-imagenes-ecommerce' ),
+			'loadError'      => __( 'No se pudo cargar la configuración.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'saveError'      => __( 'No se pudo guardar la imagen por defecto.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'saving'         => __( 'Guardando…', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'save'           => __( 'Guardar configuración', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'saved'          => __( 'Cambios guardados.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'chooseImage'    => __( 'Elegir imagen por defecto', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'useImage'       => __( 'Usar imagen', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			/* translators: %s: ID del adjunto de WordPress. */
-			'image'          => __( 'Imagen %s', 'hup-carga-imagenes-ecommerce' ),
-			'noImage'        => __( 'Sin imagen seleccionada', 'hup-carga-imagenes-ecommerce' ),
-			'findProduct'    => __( 'Elige un producto', 'hup-carga-imagenes-ecommerce' ),
-			'noProducts'     => __( 'No se encontraron productos editables.', 'hup-carga-imagenes-ecommerce' ),
-			'searchError'    => __( 'No se pudieron buscar los productos.', 'hup-carga-imagenes-ecommerce' ),
-			'previewError'   => __( 'No se pudo mostrar la vista previa.', 'hup-carga-imagenes-ecommerce' ),
-			'previewLoading' => __( 'Cargando vista previa…', 'hup-carga-imagenes-ecommerce' ),
+			'image'          => __( 'Imagen %s', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'noImage'        => __( 'Sin imagen seleccionada', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'findProduct'    => __( 'Elige un producto', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'noProducts'     => __( 'No se encontraron productos editables.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'searchError'    => __( 'No se pudieron buscar los productos.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'previewError'   => __( 'No se pudo mostrar la vista previa.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'previewLoading' => __( 'Cargando vista previa…', 'hup-optimiza-carga-imagenes-ecommerce' ),
 		);
 	}
 
 	private function labels(): array {
 		return array(
-			'choose'                 => __( 'Elegir imagen', 'hup-carga-imagenes-ecommerce' ),
+			'choose'                 => __( 'Elegir imagen', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			/* translators: %s: nombre del producto. */
-			'chooseFor'              => __( 'Elegir imagen para %s', 'hup-carga-imagenes-ecommerce' ),
-			'confirmImage'           => __( 'Asignar imagen', 'hup-carga-imagenes-ecommerce' ),
+			'chooseFor'              => __( 'Elegir imagen para %s', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'confirmImage'           => __( 'Asignar imagen', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			/* translators: %s: SKU del producto. */
-			'sku'                    => __( 'SKU %s', 'hup-carga-imagenes-ecommerce' ),
-			'saving'                 => __( 'Guardando imagen…', 'hup-carga-imagenes-ecommerce' ),
-			'assigned'               => __( 'Imagen asignada', 'hup-carga-imagenes-ecommerce' ),
+			'sku'                    => __( 'SKU %s', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'saving'                 => __( 'Guardando imagen…', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'assigned'               => __( 'Imagen asignada', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			/* translators: %s: nombre del producto. */
-			'saved'                  => __( 'Imagen asignada a %s.', 'hup-carga-imagenes-ecommerce' ),
-			'coverageError'         => __( 'No se pudo calcular la cobertura de imágenes.', 'hup-carga-imagenes-ecommerce' ),
-			'coverageOwnEmpty'      => __( 'No hay productos con foto propia para estos filtros', 'hup-carga-imagenes-ecommerce' ),
-			'coveragePendingEmpty'  => __( 'No hay productos sin imagen para estos filtros', 'hup-carga-imagenes-ecommerce' ),
+			'saved'                  => __( 'Imagen asignada a %s.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'coverageError'         => __( 'No se pudo calcular la cobertura de imágenes.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'coverageOwnEmpty'      => __( 'No hay productos con foto propia para estos filtros', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'coveragePendingEmpty'  => __( 'No hay productos sin imagen para estos filtros', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			/* translators: %s: nombre del producto. */
-			'coverageEditFor'       => __( 'Editar %s', 'hup-carga-imagenes-ecommerce' ),
-			'loadError'              => __( 'No se pudieron cargar los productos.', 'hup-carga-imagenes-ecommerce' ),
-			'saveError'              => __( 'No se pudo guardar la imagen. Vuelve a intentarlo.', 'hup-carga-imagenes-ecommerce' ),
-			'mediaError'             => __( 'No se pudo abrir la biblioteca de medios. Recarga la página y vuelve a intentarlo.', 'hup-carga-imagenes-ecommerce' ),
+			'coverageEditFor'       => __( 'Editar %s', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'loadError'              => __( 'No se pudieron cargar los productos.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'saveError'              => __( 'No se pudo guardar la imagen. Vuelve a intentarlo.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'mediaError'             => __( 'No se pudo abrir la biblioteca de medios. Recarga la página y vuelve a intentarlo.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			/* translators: %s: nombre del producto. */
-			'assignHereFor'          => __( 'Asignar aquí la foto activa a %s', 'hup-carga-imagenes-ecommerce' ),
+			'assignHereFor'          => __( 'Asignar aquí la foto activa a %s', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			/* translators: %s: número de productos. */
-			'selectionCount'         => __( 'Productos seleccionados: %s', 'hup-carga-imagenes-ecommerce' ),
-			'sameReviewTitle'         => __( 'Revisar asignación múltiple', 'hup-carga-imagenes-ecommerce' ),
-			'skuReviewTitle'          => __( 'Revisar coincidencias por SKU', 'hup-carga-imagenes-ecommerce' ),
-			'noSkuMatches'           => __( 'No se encontró un producto pendiente con ese SKU.', 'hup-carga-imagenes-ecommerce' ),
-			'ambiguousSku'           => __( 'El nombre coincide con más de un SKU. Asigna esta foto manualmente.', 'hup-carga-imagenes-ecommerce' ),
-			'duplicateSku'           => __( 'Varias fotos coinciden con este producto. Selecciona una para asignarla.', 'hup-carga-imagenes-ecommerce' ),
-			'skuError'               => __( 'No se pudieron buscar las coincidencias por SKU.', 'hup-carga-imagenes-ecommerce' ),
-			'reviewConfirm'           => __( 'Asignar seleccionadas', 'hup-carga-imagenes-ecommerce' ),
-			'reviewBusy'              => __( 'Guardando asignaciones…', 'hup-carga-imagenes-ecommerce' ),
+			'selectionCount'         => __( 'Productos seleccionados: %s', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'sameReviewTitle'         => __( 'Revisar asignación múltiple', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'skuReviewTitle'          => __( 'Revisar coincidencias por SKU', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'noSkuMatches'           => __( 'No se encontró un producto pendiente con ese SKU.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'ambiguousSku'           => __( 'El nombre coincide con más de un SKU. Asigna esta foto manualmente.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'duplicateSku'           => __( 'Varias fotos coinciden con este producto. Selecciona una para asignarla.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'skuError'               => __( 'No se pudieron buscar las coincidencias por SKU.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'reviewConfirm'           => __( 'Asignar seleccionadas', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'reviewBusy'              => __( 'Guardando asignaciones…', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			/* translators: %1$s: cantidad de éxitos. %2$s: cantidad de errores. */
-			'bulkCompleted'           => __( 'Asignaciones guardadas: %1$s. Errores: %2$s.', 'hup-carga-imagenes-ecommerce' ),
+			'bulkCompleted'           => __( 'Asignaciones guardadas: %1$s. Errores: %2$s.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			/* translators: %1$s: cantidad de asignaciones revertidas. %2$s: cantidad de errores. */
-			'undoSummary'            => __( 'Asignaciones deshechas %1$s. Errores %2$s.', 'hup-carga-imagenes-ecommerce' ),
-			'undoError'              => __( 'No se pudo deshacer la asignación.', 'hup-carga-imagenes-ecommerce' ),
-			'undoSuccess'            => __( 'Asignación deshecha. La foto sigue en la biblioteca.', 'hup-carga-imagenes-ecommerce' ),
-			'undoing'                => __( 'Deshaciendo…', 'hup-carga-imagenes-ecommerce' ),
-			'dropOne'                => __( 'Suelta una foto en el producto. Para subir varias, suéltalas en la bandeja.', 'hup-carga-imagenes-ecommerce' ),
-			'trayChoose'             => __( 'Añadir fotos desde la biblioteca', 'hup-carga-imagenes-ecommerce' ),
-			'trayConfirm'            => __( 'Añadir a bandeja', 'hup-carga-imagenes-ecommerce' ),
-			'trayQueued'             => __( 'En cola', 'hup-carga-imagenes-ecommerce' ),
-			'trayUploading'          => __( 'Subiendo…', 'hup-carga-imagenes-ecommerce' ),
-			'trayReady'              => __( 'Lista para asignar', 'hup-carga-imagenes-ecommerce' ),
-			'trayAssigning'          => __( 'Guardando asignación…', 'hup-carga-imagenes-ecommerce' ),
-			'trayError'              => __( 'No se pudo subir la foto.', 'hup-carga-imagenes-ecommerce' ),
-			'trayInvalidType'        => __( 'Elige un archivo de imagen compatible.', 'hup-carga-imagenes-ecommerce' ),
-			'trayTooLarge'           => __( 'La foto supera el tamaño permitido por WordPress.', 'hup-carga-imagenes-ecommerce' ),
-			'trayPreviewUnavailable' => __( 'Vista previa no disponible', 'hup-carga-imagenes-ecommerce' ),
+			'undoSummary'            => __( 'Asignaciones deshechas %1$s. Errores %2$s.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'undoError'              => __( 'No se pudo deshacer la asignación.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'undoSuccess'            => __( 'Asignación deshecha. La foto sigue en la biblioteca.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'undoing'                => __( 'Deshaciendo…', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'dropOne'                => __( 'Suelta una foto en el producto. Para subir varias, suéltalas en la bandeja.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'trayChoose'             => __( 'Añadir fotos desde la biblioteca', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'trayConfirm'            => __( 'Añadir a bandeja', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'trayQueued'             => __( 'En cola', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'trayUploading'          => __( 'Subiendo…', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'trayReady'              => __( 'Lista para asignar', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'trayAssigning'          => __( 'Guardando asignación…', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'trayError'              => __( 'No se pudo subir la foto.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'trayInvalidType'        => __( 'Elige un archivo de imagen compatible.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'trayTooLarge'           => __( 'La foto supera el tamaño permitido por WordPress.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'trayPreviewUnavailable' => __( 'Vista previa no disponible', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			/* translators: %s: nombre de la foto. */
-			'traySelected'           => __( 'Foto activa: %s', 'hup-carga-imagenes-ecommerce' ),
+			'traySelected'           => __( 'Foto activa: %s', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			/* translators: %s: porcentaje de subida, de 0 a 100. */
-			'trayProgress'           => __( 'Subiendo %s', 'hup-carga-imagenes-ecommerce' ),
+			'trayProgress'           => __( 'Subiendo %s', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			/* translators: %s: nombre de la foto. */
-			'selectFor'              => __( 'Seleccionar %s', 'hup-carga-imagenes-ecommerce' ),
+			'selectFor'              => __( 'Seleccionar %s', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			/* translators: %s: nombre de la foto. */
-			'retryFor'               => __( 'Reintentar subida de %s', 'hup-carga-imagenes-ecommerce' ),
+			'retryFor'               => __( 'Reintentar subida de %s', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			/* translators: %s: nombre de la foto. */
-			'removeFor'              => __( 'Retirar %s de la bandeja', 'hup-carga-imagenes-ecommerce' ),
+			'removeFor'              => __( 'Retirar %s de la bandeja', 'hup-optimiza-carga-imagenes-ecommerce' ),
 		);
 	}
 }

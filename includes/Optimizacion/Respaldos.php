@@ -148,7 +148,7 @@ final class Respaldos {
 	public function revertir( int $id ): array|\WP_Error {
 		$respaldo = $this->buscar( $id );
 		if ( '' === $respaldo ) {
-			return new \WP_Error( 'hupci_webp_sin_respaldo', __( 'Esta imagen no tiene copia del original.', 'hup-carga-imagenes-ecommerce' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'hupci_webp_sin_respaldo', __( 'Esta imagen no tiene copia del original.', 'hup-optimiza-carga-imagenes-ecommerce' ), array( 'status' => 404 ) );
 		}
 
 		Convertidor::cargar_herramientas();
@@ -158,7 +158,7 @@ final class Respaldos {
 		// Mientras era WebP otra subida pudo tomar el nombre del original.
 		$destino = trailingslashit( $dir ) . wp_unique_filename( $dir, (string) preg_replace( '/^\d+_/', '', wp_basename( $respaldo ) ) );
 		if ( ! Archivos::copiar( $respaldo, $destino ) ) {
-			return new \WP_Error( 'hupci_webp_copia_fallida', __( 'No se pudo restaurar el archivo original.', 'hup-carga-imagenes-ecommerce' ), array( 'status' => 500 ) );
+			return new \WP_Error( 'hupci_webp_copia_fallida', __( 'No se pudo restaurar el archivo original.', 'hup-optimiza-carga-imagenes-ecommerce' ), array( 'status' => 500 ) );
 		}
 
 		$completo_respaldo = $this->buscar_completo( $id );

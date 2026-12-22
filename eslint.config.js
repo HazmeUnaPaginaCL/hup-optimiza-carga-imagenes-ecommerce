@@ -1,5 +1,5 @@
 /**
- * Configuración de ESLint para HUP - Carga de Imágenes Ecommerce
+ * Configuración de ESLint para HUP - Optimiza y Carga Imágenes Ecommerce
  *
  * Objetivo principal: detectar referencias a funciones o variables que no existen
  * (regla no-undef), que `node --check` no ve porque solo valida sintaxis.

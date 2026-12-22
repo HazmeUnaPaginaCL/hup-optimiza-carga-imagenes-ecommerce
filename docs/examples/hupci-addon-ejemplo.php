@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name: HUP - Carga de imágenes · addon de ejemplo
+ * Plugin Name: HUP - Optimiza y Carga Imágenes · addon de ejemplo
  * Description: Prueba de humo de los hooks de docs/hooks.md. No es para producción.
  * Version:     1.0.0
- * Requires Plugins: hup-carga-imagenes-ecommerce
+ * Requires Plugins: hup-optimiza-carga-imagenes-ecommerce
  *
  * Para probarlo: copiar esta carpeta (este archivo y el .js) a wp-content/plugins/
  * como `hupci-addon-ejemplo/` y activarlo. Usa el prefijo `hupciej_`.

@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 final class Plugin {
 
 	public const CAPABILITY     = 'manage_woocommerce';
-	public const PAGE           = 'hup-carga-imagenes-ecommerce';
+	public const PAGE           = 'hup-optimiza-carga-imagenes-ecommerce';
 	public const REST_NAMESPACE = 'hupci/v1';
 
 	private static ?Plugin $instance = null;
@@ -84,7 +84,7 @@ final class Plugin {
 		if ( ! preg_match( '/^[a-f0-9]{32}$/', $token ) ) {
 			return new \WP_Error(
 				'hupci_undo_conflict',
-				__( 'Esta asignación ya no se puede deshacer.', 'hup-carga-imagenes-ecommerce' ),
+				__( 'Esta asignación ya no se puede deshacer.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 				array( 'status' => 409 )
 			);
 		}
@@ -101,7 +101,7 @@ final class Plugin {
 		if ( ! current_user_can( self::CAPABILITY ) ) {
 			return new \WP_Error(
 				'hupci_forbidden',
-				__( 'Tu cuenta no puede gestionar las imágenes de los productos.', 'hup-carga-imagenes-ecommerce' ),
+				__( 'Tu cuenta no puede gestionar las imágenes de los productos.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 				array( 'status' => 403 )
 			);
 		}
@@ -132,7 +132,7 @@ final class Plugin {
 	private function target_unavailable(): \WP_Error {
 		return new \WP_Error(
 			'hupci_target_unavailable',
-			__( 'Este producto ya no está disponible para editar.', 'hup-carga-imagenes-ecommerce' ),
+			__( 'Este producto ya no está disponible para editar.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			array( 'status' => 404 )
 		);
 	}

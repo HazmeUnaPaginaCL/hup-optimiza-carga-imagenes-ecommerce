@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
 final class Pro {
 
 	/** Página del addon. Única fuente: la usan la tarjeta Free vs Pro y los avisos de cada sección. */
-	public const URL = 'https://hazmeunapagina.cl/hup-carga-imagenes-ecommerce-pro';
+	public const URL = 'https://hazmeunapagina.cl/hup-optimiza-carga-imagenes-ecommerce-pro';
 
 	/**
 	 * Estado del addon, ya normalizado.
@@ -50,18 +50,18 @@ final class Pro {
 		$avisos = array(
 			'carga'       => array(
 				array(
-					'title' => __( 'Fotos desde internet', 'hup-carga-imagenes-ecommerce' ),
-					'desc'  => __( 'Busca la foto del producto en Google, pega la dirección de una imagen o arrástrala desde otra pestaña del navegador. Queda en tu biblioteca y lista en la bandeja.', 'hup-carga-imagenes-ecommerce' ),
+					'title' => __( 'Fotos desde internet', 'hup-optimiza-carga-imagenes-ecommerce' ),
+					'desc'  => __( 'Busca la foto del producto en Google, pega la dirección de una imagen o arrástrala desde otra pestaña del navegador. Queda en tu biblioteca y lista en la bandeja.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 				),
 				array(
-					'title' => __( 'Imágenes de variaciones', 'hup-carga-imagenes-ecommerce' ),
-					'desc'  => __( 'Asigna una foto a cada variación de los productos variables (por ejemplo, cada color), con el mismo Deshacer.', 'hup-carga-imagenes-ecommerce' ),
+					'title' => __( 'Imágenes de variaciones', 'hup-optimiza-carga-imagenes-ecommerce' ),
+					'desc'  => __( 'Asigna una foto a cada variación de los productos variables (por ejemplo, cada color), con el mismo Deshacer.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 				),
 			),
 			'por-defecto' => array(
 				array(
-					'title' => __( 'Reglas por categoría, marca o etiqueta', 'hup-carga-imagenes-ecommerce' ),
-					'desc'  => __( 'Muestra una imagen distinta según la categoría (con sus subcategorías), la marca o la etiqueta del producto, en el orden que elijas.', 'hup-carga-imagenes-ecommerce' ),
+					'title' => __( 'Reglas por categoría, marca o etiqueta', 'hup-optimiza-carga-imagenes-ecommerce' ),
+					'desc'  => __( 'Muestra una imagen distinta según la categoría (con sus subcategorías), la marca o la etiqueta del producto, en el orden que elijas.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 				),
 			),
 		);

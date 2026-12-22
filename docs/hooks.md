@@ -1,4 +1,4 @@
-# Hooks para addons — HUP - Carga de Imágenes Ecommerce
+# Hooks para addons — HUP - Optimiza y Carga Imágenes Ecommerce
 
 Un addon (por ejemplo, el Pro) es **otro plugin**: no edita este código, se
 engancha aquí. Regla de oro: **el addon suma, nunca reemplaza**. Los filtros
@@ -54,7 +54,7 @@ provoca errores. `HUPCI_VERSION` también está disponible como constante.
 add_filter( 'hupci_pro_estado', fn () => array( 'activo' => true, 'licencia' => $licencia_ok ) );
 ```
 
-- `activo` (bool): oculta la tarjeta «Con la versión Pro» de las secciones y el header pasa a «HUP - Carga de Imágenes Ecommerce Pro» con la insignia PRO,
+- `activo` (bool): oculta la tarjeta «Con la versión Pro» de las secciones y el header pasa a «HUP - Optimiza y Carga Imágenes Ecommerce Pro» con la insignia PRO,
   y la tarjeta Free vs Pro de «Más de HUP» muestra «Incluido».
 - `licencia`: `true` → «Licencia activa»; `false` → «Sin licencia»; `null` → sin insignia
   (addon todavía sin sistema de licencias).
