@@ -14,8 +14,13 @@ y [`examples/hupci-addon-ejemplo.js`](examples/hupci-addon-ejemplo.js).
 | `hupci_pro_estado` | filtro PHP | Header «… Pro» con insignias |
 | `hupci_admin_secciones` | filtro PHP | Sumar secciones al menú del panel |
 | `hupci_seccion_{clave}` | acción PHP | Imprimir el contenido de una sección (propia o del plugin) |
-| `hupci_admin_enqueue` | acción PHP | Encolar los assets del addon en el panel |
+| `hupci_admin_enqueue` | acción PHP | Encolar los assets del addon en el panel (`$tab`, `$sub`) |
 | `hupci_admin_config` | filtro PHP | Sumar datos a `window.hupciConfig` |
+| `hupci_optimizacion_pestanas` | filtro PHP | Sumar pestañas internas a «Optimización» (hasta 2) |
+| `hupci_optimizacion_pestana_{clave}` | acción PHP | Imprimir el contenido de una pestaña interna de «Optimización» |
+| `hupci_historial_acciones` | filtro PHP | Etiquetas para acciones del addon en el historial compartido |
+| `hupci_archivos_en_uso` | filtro PHP | Marcar archivos extra como en uso antes de borrar miniaturas |
+| `hupci_biblioteca_limpiada` | acción PHP | Aviso tras borrar huérfanas, un tamaño desactivado o copias |
 | `hupci_producto_item` | filtro PHP | Sumar datos a cada producto de la cuadrícula |
 | `hupci_tray_sources` | filtro PHP | Botones extra en la bandeja |
 | `hupci_imagen_por_defecto` | filtro PHP | Elegir la imagen por defecto de cada producto (reglas) |
@@ -91,17 +96,24 @@ quiere sumar una tarjeta (por ejemplo `hupci_seccion_carga`).
 ### `hupci_admin_enqueue` (acción)
 
 ```php
-add_action( 'hupci_admin_enqueue', function ( string $tab ) {
+add_action( 'hupci_admin_enqueue', function ( string $tab, string $sub = '' ) {
     if ( 'carga' === $tab ) {
         wp_enqueue_script( 'mi-addon', $url, array( 'hupci-workspace', 'wp-hooks' ), $ver, true );
     }
-} );
+    if ( 'optimizacion' === $tab && 'sin-usar' === $sub ) {
+        wp_enqueue_script( 'mi-addon-uso', $url_uso, array(), $ver, true );
+    }
+}, 10, 2 );
 ```
 
 Se dispara solo en la pantalla del panel (hook
 `HUP\CargaImagenes\Admin\Page::HOOK`), después de encolar hup-ui y los assets
-del plugin. Handles útiles: `hupci-tray` y `hupci-workspace` (sección `carga`),
-`hupci-placeholders` (sección `por-defecto`) y `hupci-panel` (CSS).
+del plugin. `$sub` es la pestaña interna abierta en «Optimización» (`''` para
+«Convertir», `'biblioteca'`, `'historial'` o una clave del addon) y `''` en el
+resto de las secciones. Handles útiles: `hupci-tray` y `hupci-workspace`
+(sección `carga`), `hupci-placeholders` (sección `por-defecto`) y `hupci-panel`
+(CSS). En las pestañas propias del addon dentro de «Optimización» no se
+encola `hupciConfig` ni la biblioteca de medios.
 
 ### `hupci_admin_config` (filtro)
 
@@ -343,6 +355,88 @@ y responde `fin`: el panel repite hasta terminar y lo puede detener.
 El historial vive en la tabla `{prefijo}hupci_historial` (máximo 5.000 filas) y se llena
 con las acciones `hupci_webp_*`; el Pro puede sumar filas con
 `hupci()->optimizacion()->historial->anotar( $adjunto, $accion, $estado, $mensaje, $kb )`.
+
+### Hooks para el Pro: limpieza, uso y papelera
+
+Permiten sumar detección de imágenes sin usar, papelera temporal (cuarentena) y
+herramientas extra de limpieza dentro de «Optimización», sin gastar los 2 cupos
+del menú lateral ni tocar el código del gratuito.
+
+#### `hupci_optimizacion_pestanas` y `hupci_optimizacion_pestana_{clave}`
+
+```php
+add_filter( 'hupci_optimizacion_pestanas', function ( array $pestanas ) {
+    $pestanas['sin-usar'] = 'Sin usar';
+    $pestanas['papelera'] = 'Papelera';
+    return $pestanas;
+} );
+
+add_action( 'hupci_optimizacion_pestana_sin-usar', function () {
+    // Imprime la interfaz usando hup-ui.
+} );
+```
+
+- Hasta 2 pestañas extra (además de `''` Convertir, `'biblioteca'` e `'historial'`).
+  Las claves del plugin se reponen después del filtro.
+- Para `'biblioteca'` e `'historial'`, `hupci_optimizacion_pestana_{clave}` se
+  dispara después del contenido propio (sirve para sumar una tarjeta). Para
+  `'Convertir'`, usa `hupci_seccion_optimizacion`.
+- La URL es `add_query_arg( 'sub', 'sin-usar', HUP\CargaImagenes\Plugin::admin_url( 'optimizacion' ) )`.
+- En `hupci_admin_enqueue( $tab, $sub )`, las pestañas propias no cargan los JS
+  ni el `hupciConfig` del gratuito.
+
+#### `hupci_archivos_en_uso` (filtro)
+
+```php
+add_filter( 'hupci_archivos_en_uso', function ( array $hallados, array $nombres ) {
+    // Marcar nombres extra (solo el archivo, sin carpeta) detectados por el Pro.
+    $hallados['banner-home-800x400.webp'] = true;
+    return $hallados;
+}, 10, 2 );
+```
+
+Se dispara al final de `Referencias::mencionados()`, que protege el borrado de
+miniaturas huérfanas y de tamaños desactivados. **Solo suma protección:** los
+nombres se normalizan a minúsculas sin carpeta y un addon no puede quitar un
+archivo ya detectado por el gratuito.
+
+#### `hupci_biblioteca_limpiada` (acción)
+
+```php
+add_action( 'hupci_biblioteca_limpiada', function ( string $tipo, int $cantidad, int $kb ) {
+    // $tipo: 'tamano', 'huerfanas' o 'copias'.
+}, 10, 3 );
+```
+
+Se dispara cuando el gratuito borra archivos desde la pestaña «Biblioteca»,
+para que el Pro pueda invalidar su caché de escaneo.
+
+#### `hupci_historial_acciones` (filtro)
+
+```php
+add_filter( 'hupci_historial_acciones', function ( array $acciones ) {
+    $acciones['papelera']  = 'A papelera';
+    $acciones['restaurar'] = 'Restaurar';
+    $acciones['borrar']    = 'Borrado definitivo';
+    return $acciones;
+} );
+```
+
+Define las etiquetas que muestra la pestaña «Historial» para las acciones que
+el addon guarda con `historial->anotar()`. Las claves del plugin (`convertir`,
+`revertir`, `regenerar`, `reparar`, `limpiar`) no se pueden cambiar ni quitar.
+
+#### Servicios reutilizables desde el Pro
+
+| Servicio | Para qué |
+|---|---|
+| `HUP\CargaImagenes\Optimizacion\Convertidor::con_candado( $id, $tarea )` | Bloqueo MySQL por imagen (evita chocar con la cola, una regeneración o una reparación) |
+| `HUP\CargaImagenes\Optimizacion\Referencias::mencionados( $nombres )` | Comprueba si una lista de nombres aparece en contenido, meta u opciones (incluye `hupci_archivos_en_uso`) |
+| `HUP\CargaImagenes\Optimizacion\Miniaturas::carpetas()` | Carpetas de la biblioteca (`''` y `YYYY/MM`); deja fuera respaldos, papelera del Pro y otros plugins |
+| `HUP\CargaImagenes\Optimizacion\Respaldos::dir()` | Carpeta de copias de originales (`uploads/hupci-originales`) para excluirla de escaneos |
+| `HUP\CargaImagenes\Optimizacion\Inventario::olvidar()` | Invalida la caché de 15 min tras mover, restaurar o borrar imágenes |
+| `hupci()->optimizacion()->ajustes->sumar_limpieza( $kb )` | Suma espacio liberado por limpiezas del Pro al total del panel |
+| `hupci()->optimizacion()->historial->anotar( $id, $accion, $estado, $mensaje, $kb )` | Registra movimientos de escaneo, papelera, restauración o borrado en `hupci_historial` |
 
 ### WP-CLI
 

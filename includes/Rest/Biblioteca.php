@@ -269,6 +269,14 @@ final class Biblioteca {
 		if ( $borradas ) {
 			/* translators: %d: cantidad de copias. */
 			$this->modulo->historial->anotar( 0, 'limpiar', 'ok', sprintf( _n( '%d copia de original', '%d copias de originales', $borradas, 'hup-optimiza-carga-imagenes-ecommerce' ), $borradas ), $kb );
+			/**
+			 * Se borraron archivos desde la biblioteca (tamaño desactivado, huérfanas o copias).
+			 *
+			 * @param string $tipo     'tamano', 'huerfanas' o 'copias'.
+			 * @param int    $cantidad Archivos borrados.
+			 * @param int    $kb       Kilobytes liberados.
+			 */
+			do_action( 'hupci_biblioteca_limpiada', 'copias', $borradas, $kb );
 		}
 
 		return array(

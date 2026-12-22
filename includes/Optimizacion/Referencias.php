@@ -106,6 +106,27 @@ final class Referencias {
 			}
 		}
 
+		/**
+		 * Permite que un addon marque archivos adicionales como en uso (por
+		 * ejemplo, referencias de un constructor o de tablas propias) antes de
+		 * borrar miniaturas huérfanas o de un tamaño desactivado. Solo puede
+		 * sumar protección: nunca quita un archivo ya detectado.
+		 *
+		 * @param array<string,true> $hallados Nombres detectados en minúsculas.
+		 * @param string[]           $nombres  Nombres consultados en minúsculas.
+		 */
+		$extra = apply_filters( 'hupci_archivos_en_uso', $hallados, $nombres );
+		if ( is_array( $extra ) ) {
+			foreach ( $extra as $archivo => $en_uso ) {
+				if ( $en_uso ) {
+					$clave = strtolower( wp_basename( (string) $archivo ) );
+					if ( '' !== $clave ) {
+						$hallados[ $clave ] = true;
+					}
+				}
+			}
+		}
+
 		return $hallados;
 	}
 

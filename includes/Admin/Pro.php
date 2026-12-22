@@ -58,10 +58,20 @@ final class Pro {
 					'desc'  => __( 'Asigna una foto a cada variación de los productos variables (por ejemplo, cada color), con el mismo Deshacer.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 				),
 			),
-			'por-defecto' => array(
+			'por-defecto'  => array(
 				array(
 					'title' => __( 'Reglas por categoría, marca o etiqueta', 'hup-optimiza-carga-imagenes-ecommerce' ),
 					'desc'  => __( 'Muestra una imagen distinta según la categoría (con sus subcategorías), la marca o la etiqueta del producto, en el orden que elijas.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+				),
+			),
+			'optimizacion' => array(
+				array(
+					'title' => __( 'Imágenes sin usar', 'hup-optimiza-carga-imagenes-ecommerce' ),
+					'desc'  => __( 'Encuentra las fotos que ya no aparecen en productos, páginas, constructores ni ajustes, antes de decidir qué limpiar.', 'hup-optimiza-carga-imagenes-ecommerce' ),
+				),
+				array(
+					'title' => __( 'Papelera temporal', 'hup-optimiza-carga-imagenes-ecommerce' ),
+					'desc'  => __( 'Mueve las imágenes sin usar a una cuarentena antes de borrarlas para siempre, con opción de restaurarlas si alguna hace falta.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 				),
 			),
 		);

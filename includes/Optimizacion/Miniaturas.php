@@ -198,6 +198,14 @@ final class Miniaturas {
 		if ( $borradas ) {
 			/* translators: 1: cantidad de archivos, 2: nombre del tamaño. */
 			$this->historial->anotar( 0, 'limpiar', 'ok', sprintf( __( '%1$d archivos del tamaño %2$s', 'hup-optimiza-carga-imagenes-ecommerce' ), $borradas, $slug ), $kb );
+			/**
+			 * Se borraron archivos desde la biblioteca (tamaño desactivado, huérfanas o copias).
+			 *
+			 * @param string $tipo     'tamano', 'huerfanas' o 'copias'.
+			 * @param int    $cantidad Archivos borrados.
+			 * @param int    $kb       Kilobytes liberados.
+			 */
+			do_action( 'hupci_biblioteca_limpiada', 'tamano', $borradas, $kb );
 		}
 		if ( $fin ) {
 			Inventario::olvidar();
@@ -377,6 +385,14 @@ final class Miniaturas {
 		if ( $borradas ) {
 			/* translators: %d: cantidad de archivos. */
 			$this->historial->anotar( 0, 'limpiar', 'ok', sprintf( _n( '%d miniatura huérfana', '%d miniaturas huérfanas', $borradas, 'hup-optimiza-carga-imagenes-ecommerce' ), $borradas ), $kb );
+			/**
+			 * Se borraron archivos desde la biblioteca (tamaño desactivado, huérfanas o copias).
+			 *
+			 * @param string $tipo     'tamano', 'huerfanas' o 'copias'.
+			 * @param int    $cantidad Archivos borrados.
+			 * @param int    $kb       Kilobytes liberados.
+			 */
+			do_action( 'hupci_biblioteca_limpiada', 'huerfanas', $borradas, $kb );
 		}
 
 		return array(

@@ -124,12 +124,47 @@ final class Page {
 		return $sections;
 	}
 
-	/** Pestaña interna de «Optimización»: '' (Convertir), biblioteca o historial. */
-	private function current_sub(): string {
+	/**
+	 * Pestañas internas de «Optimización»: clave => etiqueta.
+	 *
+	 * Un addon puede sumar hasta 2 pestañas con `hupci_optimizacion_pestanas`
+	 * sin gastar los cupos del menú lateral. Las claves del plugin se reponen
+	 * después del filtro.
+	 *
+	 * @return array<string, string>
+	 */
+	private function optimizacion_pestanas(): array {
+		$own = array(
+			''           => __( 'Convertir', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'biblioteca' => __( 'Biblioteca', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'historial'  => __( 'Historial', 'hup-optimiza-carga-imagenes-ecommerce' ),
+		);
+
+		/**
+		 * Pestañas internas de la sección «Optimización».
+		 *
+		 * @param array<string, string> $pestanas clave => etiqueta ('' es «Convertir»).
+		 */
+		$filtered = apply_filters( 'hupci_optimizacion_pestanas', $own );
+		$extra    = array();
+		foreach ( is_array( $filtered ) ? $filtered : array() as $key => $label ) {
+			$key = sanitize_key( (string) $key );
+			if ( '' === $key || isset( $own[ $key ] ) || ! is_string( $label ) || '' === trim( $label ) ) {
+				continue;
+			}
+			$extra[ $key ] = $label;
+		}
+
+		return $own + array_slice( $extra, 0, 2, true );
+	}
+
+	/** Pestaña interna de «Optimización»: '' (Convertir), biblioteca, historial o una del addon. */
+	private function current_sub( ?array $pestanas = null ): string {
+		$pestanas ??= $this->optimizacion_pestanas();
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Solo elige la pestaña que se muestra.
 		$sub = isset( $_GET['sub'] ) ? sanitize_key( wp_unslash( $_GET['sub'] ) ) : '';
 
-		return in_array( $sub, array( 'biblioteca', 'historial' ), true ) ? $sub : '';
+		return isset( $pestanas[ $sub ] ) ? $sub : '';
 	}
 
 	private function current_tab( array $sections ): string {
@@ -149,6 +184,7 @@ final class Page {
 		$ui      = 'hup-ui-' . $slug;
 		$tab     = $this->current_tab( $this->sections() );
 		$can_use = current_user_can( 'upload_files' );
+		$sub     = 'optimizacion' === $tab && $can_use ? $this->current_sub() : '';
 
 		wp_enqueue_style( 'dashicons' );
 		wp_enqueue_style( $tokens, HUPCI_URL . 'hup-ui/tokens.css', array(), self::UI_VERSION );
@@ -157,7 +193,7 @@ final class Page {
 		wp_enqueue_script( $ui, HUPCI_URL . 'hup-ui/hup-admin.js', array(), self::UI_VERSION, true );
 
 		$media = array();
-		if ( $can_use && in_array( $tab, array( 'carga', 'por-defecto', 'optimizacion' ), true ) ) {
+		if ( $can_use && ( in_array( $tab, array( 'carga', 'por-defecto' ), true ) || ( 'optimizacion' === $tab && '' === $sub ) ) ) {
 			wp_enqueue_media();
 			$media[] = 'media-editor';
 		}
@@ -170,10 +206,10 @@ final class Page {
 		} elseif ( 'por-defecto' === $tab ) {
 			wp_enqueue_script( 'hupci-placeholders', HUPCI_URL . 'assets/js/placeholders.js', array_merge( array( $ui ), $media ), $this->asset_version( 'js/placeholders.js' ), true );
 			$first = 'hupci-placeholders';
-		} elseif ( 'optimizacion' === $tab && $can_use && '' !== $this->current_sub() ) {
+		} elseif ( 'optimizacion' === $tab && $can_use && in_array( $sub, array( 'biblioteca', 'historial' ), true ) ) {
 			wp_enqueue_script( 'hupci-biblioteca', HUPCI_URL . 'assets/js/biblioteca.js', array( $ui ), $this->asset_version( 'js/biblioteca.js' ), true );
 			$first = 'hupci-biblioteca';
-		} elseif ( 'optimizacion' === $tab && $can_use ) {
+		} elseif ( 'optimizacion' === $tab && $can_use && '' === $sub ) {
 			wp_enqueue_script( 'hupci-optimizacion', HUPCI_URL . 'assets/js/optimizacion.js', array_merge( array( $ui ), $media ), $this->asset_version( 'js/optimizacion.js' ), true );
 			$first = 'hupci-optimizacion';
 		}
@@ -182,7 +218,7 @@ final class Page {
 			// wp_localize_script convertiría los booleanos en texto ("0" es truthy en JS).
 			wp_add_inline_script(
 				$first,
-				'window.hupciConfig = ' . wp_json_encode( $this->config( $can_use, $tab ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . ';',
+				'window.hupciConfig = ' . wp_json_encode( $this->config( $can_use, $tab, $sub ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . ';',
 				'before'
 			);
 		}
@@ -191,11 +227,12 @@ final class Page {
 		 * Se cargaron los assets del panel. Los addons encolan aquí los suyos.
 		 *
 		 * @param string $tab Sección abierta.
+		 * @param string $sub Pestaña interna abierta dentro de «optimizacion» ('' en el resto).
 		 */
-		do_action( 'hupci_admin_enqueue', $tab );
+		do_action( 'hupci_admin_enqueue', $tab, $sub );
 	}
 
-	private function config( bool $can_use_media, string $tab ): array {
+	private function config( bool $can_use_media, string $tab, string $sub = '' ): array {
 		$namespace = Plugin::REST_NAMESPACE;
 		$config    = array(
 			'pendingUrl'            => rest_url( $namespace . '/pending' ),
@@ -213,7 +250,7 @@ final class Page {
 			'nonce'                 => wp_create_nonce( 'wp_rest' ),
 			'labels'                => $this->labels(),
 		);
-		if ( 'optimizacion' === $tab && '' === $this->current_sub() ) {
+		if ( 'optimizacion' === $tab && '' === $sub ) {
 			$config['webp'] = $this->config_webp();
 		} elseif ( 'optimizacion' === $tab ) {
 			$config['biblioteca'] = array(
@@ -360,7 +397,8 @@ final class Page {
 				require HUPCI_PATH . 'templates/por-defecto.php';
 				break;
 			case 'optimizacion':
-				$sub        = $this->current_sub();
+				$pestanas   = $this->optimizacion_pestanas();
+				$sub        = $this->current_sub( $pestanas );
 				$puede_todo = $can_use_media && current_user_can( 'edit_others_posts' );
 				if ( $can_use_media ) {
 					require HUPCI_PATH . 'templates/optimizacion-pestanas.php';
@@ -368,10 +406,19 @@ final class Page {
 				if ( $can_use_media && 'biblioteca' === $sub ) {
 					$puede_tamanos = $puede_todo && current_user_can( 'manage_options' );
 					require HUPCI_PATH . 'templates/biblioteca.php';
+					/**
+					 * Contenido de una pestaña interna de «Optimización».
+					 */
+					do_action( 'hupci_optimizacion_pestana_' . $sub );
 					break;
 				}
 				if ( $can_use_media && 'historial' === $sub ) {
 					require HUPCI_PATH . 'templates/historial.php';
+					do_action( 'hupci_optimizacion_pestana_' . $sub );
+					break;
+				}
+				if ( $can_use_media && '' !== $sub ) {
+					do_action( 'hupci_optimizacion_pestana_' . $sub );
 					break;
 				}
 				$ajustes      = hupci()->optimizacion()->ajustes->todos();
@@ -470,13 +517,7 @@ final class Page {
 			'estadoOk'                  => __( 'Listo', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			'estadoOmitida'             => __( 'Sin cambios', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			'estadoError'               => __( 'Error', 'hup-optimiza-carga-imagenes-ecommerce' ),
-			'acciones'                  => array(
-				'convertir' => __( 'Convertir', 'hup-optimiza-carga-imagenes-ecommerce' ),
-				'revertir'  => __( 'Volver al original', 'hup-optimiza-carga-imagenes-ecommerce' ),
-				'regenerar' => __( 'Regenerar', 'hup-optimiza-carga-imagenes-ecommerce' ),
-				'reparar'   => __( 'Reparar', 'hup-optimiza-carga-imagenes-ecommerce' ),
-				'limpiar'   => __( 'Limpiar', 'hup-optimiza-carga-imagenes-ecommerce' ),
-			),
+			'acciones'                  => $this->historial_acciones(),
 			'confirmarVaciarHistorial'  => __( '¿Vaciar el historial? Se borran todos los movimientos guardados.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			'historialVaciado'          => __( 'Historial vaciado.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 			'imagenes'                  => __( 'Imágenes', 'hup-optimiza-carga-imagenes-ecommerce' ),
@@ -594,6 +635,38 @@ final class Page {
 			/* translators: %s: cantidad. */
 			'copiasBorradas'            => __( 'Copias borradas: %s.', 'hup-optimiza-carga-imagenes-ecommerce' ),
 		);
+	}
+
+	/**
+	 * Etiquetas de las acciones del historial compartido. Un addon puede sumar
+	 * las suyas (por ejemplo, papelera o restaurar) sin pisar las del plugin.
+	 *
+	 * @return array<string, string>
+	 */
+	private function historial_acciones(): array {
+		$own = array(
+			'convertir' => __( 'Convertir', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'revertir'  => __( 'Volver al original', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'regenerar' => __( 'Regenerar', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'reparar'   => __( 'Reparar', 'hup-optimiza-carga-imagenes-ecommerce' ),
+			'limpiar'   => __( 'Limpiar', 'hup-optimiza-carga-imagenes-ecommerce' ),
+		);
+
+		/**
+		 * Etiquetas para acciones del historial (`hupci_historial.accion`).
+		 *
+		 * @param array<string, string> $acciones clave => etiqueta.
+		 */
+		$filtered = apply_filters( 'hupci_historial_acciones', $own );
+		$extra    = array();
+		foreach ( is_array( $filtered ) ? $filtered : array() as $key => $label ) {
+			$key = sanitize_key( (string) $key );
+			if ( '' !== $key && ! isset( $own[ $key ] ) && is_string( $label ) && '' !== trim( $label ) ) {
+				$extra[ $key ] = $label;
+			}
+		}
+
+		return $own + $extra;
 	}
 
 	private function optimizacion_labels(): array {
